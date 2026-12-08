@@ -152,6 +152,17 @@ st.markdown(
                exhibits, past work is the archive), the mono eyebrow
                labels, the red seal dot, and the evidence edge — not
                in gimmicks, and never at the cost of readability.
+               READABILITY PASS (user: "I don't see things clearly,
+               easily and beautifully" — bold, no safe choices): the
+               findings panel is now the biggest thing on the page
+               (18px/1.7 body, 26px section titles, 32px case
+               headline); results are a numbered dossier (01 Findings,
+               02 Exhibits, 03 Case notes, 04 Follow-up); the sidebar
+               hides its sliders and provider rows behind one-line
+               summaries; onion addresses are never shown in full in
+               the UI chrome — a short fingerprint instead. The hero
+               shrinks to a slim bar while a case is open, so the
+               report owns the screen.
                ============================================================ */
             :root {
                 /* LangChain control room, in OKLCH. */
@@ -275,7 +286,7 @@ st.markdown(
             /* Stat tiles: number + what it is, always. LangChain stat:
                huge and light, size carries it, not weight. */
             .robin-stat-num {
-                font-size: 28px; font-weight: 300; letter-spacing: -0.02em;
+                font-size: 34px; font-weight: 300; letter-spacing: -0.02em;
                 margin: 2px 0 0 0;
                 font-variant-numeric: tabular-nums;
                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -399,9 +410,26 @@ st.markdown(
                 padding: 1px 8px; margin-right: 8px; font-size: 12px;
                 font-variant-numeric: tabular-nums;
             }
-            .robin-source a { font-weight: 650; color: var(--text); text-decoration: none; }
+            .robin-source a {
+                font-weight: 650; color: var(--text); text-decoration: none;
+                font-size: 16px; line-height: 1.4;
+                display: -webkit-box; -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical; overflow: hidden;
+            }
             .robin-source a:hover { color: var(--sky); text-decoration: underline; }
-            .robin-source .domain { color: var(--faint); font-size: 12px; margin-top: 2px; }
+            /* Onion addresses are never a wall of text: a short fingerprint
+               in mono, truncated with an ellipsis. The full URL lives only
+               in the link itself. */
+            .robin-source .domain {
+                color: var(--faint); font-family: var(--mono);
+                font-size: 12px; margin-top: 4px;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            }
+            .robin-source .meta {
+                color: var(--faint); font-family: var(--mono);
+                font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+                margin-top: 6px;
+            }
 
             /* Pipeline stepper: an agent-graph node diagram (LangChain) —
                a line with nodes, motion carries, don't cut. Chips animate
@@ -503,6 +531,104 @@ st.markdown(
                 border-radius: var(--radius); padding: 10px 14px; margin: 8px 0;
                 color: var(--muted); font-size: 14px;
             }
+
+            /* ============================================================
+               READABILITY PASS — the findings are the biggest thing on
+               the page, sections are numbered and obviously grouped, and
+               nothing is a wall of unreadable text. Bold on purpose:
+               the summary now reads larger than the hero.
+               ============================================================ */
+            /* Numbered dossier section header: big mono number, display
+               title, one hairline rule. */
+            .robin-section {
+                display: flex; align-items: baseline; gap: 14px;
+                margin: 28px 0 12px 0; padding-top: 20px;
+                border-top: 1px solid var(--line-soft);
+            }
+            .robin-section:first-child { border-top: none; padding-top: 0; margin-top: 8px; }
+            .robin-section .sec-num {
+                font-family: var(--mono); font-size: 26px; font-weight: 400;
+                color: var(--sky); letter-spacing: -0.02em; flex: none;
+                font-variant-numeric: tabular-nums;
+            }
+            .robin-section h2 {
+                font-size: 26px; line-height: 1.15; letter-spacing: -0.02em;
+                font-weight: 300; margin: 0; color: var(--text);
+            }
+            .robin-section .sec-note {
+                color: var(--faint); font-size: 13px; margin: 2px 0 0 0;
+                line-height: 1.5;
+            }
+            /* Case header for a loaded investigation: the question IS the
+               headline. */
+            .robin-case-head { margin: 6px 0 4px 0; }
+            .robin-case-head h1 {
+                font-size: 32px; line-height: 1.15; letter-spacing: -0.02em;
+                font-weight: 300; margin: 4px 0 8px 0; color: var(--text);
+            }
+            .robin-case-meta {
+                font-family: var(--mono); font-size: 12px;
+                letter-spacing: 0.06em; color: var(--faint); margin: 0;
+            }
+            /* Slim hero while a case is open: the results own the page,
+               the pitch does not. */
+            .robin-hero-slim {
+                border-bottom: 1px solid var(--line-soft);
+                padding: 2px 0 10px 0; margin: 0 0 14px 0;
+            }
+            /* The findings panel: the single most important thing on the
+               page. Streamlit gives a bordered container no class, so
+               the panel is styled by what it contains — the findings
+               head is only ever inside it. */
+            div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) {
+                border: 1px solid var(--line-steel) !important;
+                border-left: 4px solid var(--accent) !important;
+                border-radius: var(--radius) !important;
+                background: var(--surface) !important;
+                padding: 24px 26px !important;
+            }
+            div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) p {
+                font-size: 18px; line-height: 1.7; color: var(--text);
+                margin: 0 0 14px 0;
+            }
+            div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) li {
+                font-size: 17px; line-height: 1.6; color: var(--text);
+                margin-bottom: 8px;
+            }
+            div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) h1 {
+                font-size: 28px; margin: 18px 0 10px 0;
+            }
+            div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) h2 {
+                font-size: 22px; font-weight: 300; letter-spacing: -0.01em;
+                margin: 20px 0 8px 0; color: var(--text);
+            }
+            div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) h3 {
+                font-size: 18px; font-weight: 400;
+                margin: 16px 0 6px 0; color: var(--text);
+            }
+            div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) strong {
+                color: var(--text);
+            }
+            /* Links inside a report are evidence, not prose: mono, small,
+               and they wrap instead of running off the page. */
+            div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) a {
+                font-family: var(--mono); font-size: 14px;
+                word-break: break-all; overflow-wrap: anywhere;
+            }
+            div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) code {
+                font-size: 14px;
+            }
+            div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) hr {
+                border-color: var(--line-soft); margin: 20px 0;
+            }
+            /* Findings header inside the panel: eyebrow + big display title. */
+            .robin-findings-head h2 {
+                font-size: 26px; font-weight: 300; letter-spacing: -0.02em;
+                line-height: 1.15;
+            }
+            /* Chat bubbles read at a glance: bigger text, clearer split. */
+            [data-testid="stChatMessage"] p { font-size: 16px; line-height: 1.6; }
+            [data-testid="stChatMessageAvatarAssistant"] { background: var(--surface-2); border-radius: 50%; }
     </style>""",
     unsafe_allow_html=True,
 )
@@ -612,38 +738,42 @@ with st.sidebar.expander("Custom API Provider"):
         placeholder="llama-3.3-70b-versatile",
         help="Model to use. Required if the provider doesn't expose /v1/models for auto-discovery.",
     )
+# The four limit sliders used to be a wall in the sidebar. They now live
+# behind one expander, collapsed by default — the model picker and the
+# archive are what the sidebar is for. Widget keys are unchanged, so
+# saved values carry over.
 # Starting values come from ROBIN_DEFAULT_* when set, already clamped into these
 # ranges by config.py; the ranges are the same ones the MCP server advertises.
-threads = st.sidebar.slider(
-    "Scraping Threads", *DEPTH_LIMITS["threads"], _env_cfg.default_threads,
-    key="thread_slider",
-)
-max_results = st.sidebar.slider(
-    "Max Results to Filter", *DEPTH_LIMITS["max_results"], _env_cfg.default_max_results,
-    key="max_results_slider",
-    help="Cap the number of raw search results passed to the LLM filter step.",
-)
-max_scrape = st.sidebar.slider(
-    "Max Pages to Scrape", *DEPTH_LIMITS["max_scrape"], _env_cfg.default_max_scrape,
-    key="max_scrape_slider",
-    help="Cap the number of filtered results that get scraped for content.",
-)
-content_chars = st.sidebar.slider(
-    "Content per Page (characters)", *DEPTH_LIMITS["content_chars"],
-    _env_cfg.default_content_chars, step=1000,
-    key="content_chars_slider",
-    help="How much of each scraped page the model reads. Higher means richer "
-         "reports and more tokens per investigation. Raising this does not slow "
-         "down the Tor scrape.",
-)
-st.sidebar.caption(
-    "~{:,} characters (~{:,} tokens) sent to the model per investigation.".format(
-        content_chars * max_scrape, (content_chars * max_scrape) // 4
+with st.sidebar.expander("Investigation limits", expanded=False):
+    threads = st.slider(
+        "Scraping Threads", *DEPTH_LIMITS["threads"], _env_cfg.default_threads,
+        key="thread_slider",
     )
-)
+    max_results = st.slider(
+        "Max Results to Filter", *DEPTH_LIMITS["max_results"], _env_cfg.default_max_results,
+        key="max_results_slider",
+        help="Cap the number of raw search results passed to the LLM filter step.",
+    )
+    max_scrape = st.slider(
+        "Max Pages to Scrape", *DEPTH_LIMITS["max_scrape"], _env_cfg.default_max_scrape,
+        key="max_scrape_slider",
+        help="Cap the number of filtered results that get scraped for content.",
+    )
+    content_chars = st.slider(
+        "Content per Page (characters)", *DEPTH_LIMITS["content_chars"],
+        _env_cfg.default_content_chars, step=1000,
+        key="content_chars_slider",
+        help="How much of each scraped page the model reads. Higher means richer "
+             "reports and more tokens per investigation. Raising this does not slow "
+             "down the Tor scrape.",
+    )
+    st.caption(
+        "~{:,} characters (~{:,} tokens) sent to the model per investigation.".format(
+            content_chars * max_scrape, (content_chars * max_scrape) // 4
+        )
+    )
 
 st.sidebar.divider()
-st.sidebar.subheader("Provider Configuration")
 _providers = [
     ("OpenAI",      _robin_cfg.openai_api_key,     True),
     ("Anthropic",   _robin_cfg.anthropic_api_key,  True),
@@ -653,13 +783,22 @@ _providers = [
     ("Ollama",      _robin_cfg.ollama_base_url,    False),
     ("llama.cpp",   _robin_cfg.llama_cpp_base_url, False),
 ]
-for name, value, is_cloud in _providers:
-    if _env_is_set(value):
-        st.sidebar.markdown(f"<div class='robin-provider ok'><span class='robin-dot ok'></span><span><b>{name}</b> — configured</span></div>", unsafe_allow_html=True)
-    elif is_cloud:
-        st.sidebar.markdown(f"<div class='robin-provider warn'><span class='robin-dot warn'></span><span><b>{name}</b> — API key not set</span></div>", unsafe_allow_html=True)
-    else:
-        st.sidebar.markdown(f"<div class='robin-provider info'><span class='robin-dot info'></span><span><b>{name}</b> — not configured <i>(optional)</i></span></div>", unsafe_allow_html=True)
+# Seven provider rows were a second wall in the sidebar. One line now says
+# what is ready; the rows live behind an expander for the rare check.
+_ready = [name for name, value, _ in _providers if _env_is_set(value)]
+st.sidebar.caption(
+    "Providers ready: {} — tap Providers for the full list.".format(
+        ", ".join(_ready) if _ready else "none"
+    )
+)
+with st.sidebar.expander("Providers", expanded=False):
+    for name, value, is_cloud in _providers:
+        if _env_is_set(value):
+            st.markdown(f"<div class='robin-provider ok'><span class='robin-dot ok'></span><span><b>{name}</b> — configured</span></div>", unsafe_allow_html=True)
+        elif is_cloud:
+            st.markdown(f"<div class='robin-provider warn'><span class='robin-dot warn'></span><span><b>{name}</b> — API key not set</span></div>", unsafe_allow_html=True)
+        else:
+            st.markdown(f"<div class='robin-provider info'><span class='robin-dot info'></span><span><b>{name}</b> — not configured <i>(optional)</i></span></div>", unsafe_allow_html=True)
 
 with st.sidebar.expander("Prompt Settings"):
     # Labels come from the preset catalog, so the sidebar and the MCP tools name
@@ -695,61 +834,62 @@ with st.sidebar.expander("Prompt Settings"):
     )
 
 st.sidebar.divider()
-st.sidebar.subheader("Health Checks")
-
-if st.sidebar.button("Check LLM Connection", use_container_width=True):
-    with st.sidebar:
-        with st.spinner(f"Testing {model}..."):
-            result = check_llm_health(model, _robin_cfg)
-        if result["status"] == "up":
-            st.sidebar.success(
-                f"**{result['provider']}** — Connected ({result['latency_ms']}ms)"
-            )
-        else:
-            st.sidebar.error(
-                f"**{result['provider']}** — Failed\n\n{result['error']}"
-            )
-
-if st.sidebar.button("Check Search Engines", use_container_width=True):
-    with st.sidebar:
-        with st.spinner("Checking Tor proxy..."):
-            tor_result = check_tor_proxy()
-        if tor_result["status"] == "down":
-            st.sidebar.error(
-                f"**Tor Proxy** — Not reachable\n\n{tor_result['error']}\n\n"
-                "Ensure Tor is running: `sudo systemctl start tor`"
-            )
-        elif tor_result["status"] != "up":
-            st.sidebar.warning(
-                f"**Tor Proxy** — Still starting\n\n{tor_result['error']}\n\n"
-                "The engines cannot be reached until Tor has bootstrapped."
-            )
-        else:
-            st.sidebar.success(
-                f"**Tor Proxy** — Connected ({tor_result['latency_ms']}ms)"
-            )
-            with st.spinner("Pinging 16 search engines via Tor..."):
-                engine_results = check_search_engines()
-            up_count = sum(1 for r in engine_results if r["status"] == "up")
-            total = len(engine_results)
-            if up_count == total:
-                st.sidebar.success(f"All {total} engines reachable")
-            elif up_count > 0:
-                st.sidebar.warning(f"**{up_count}/{total} engines reachable**")
+# Health checks are a sometimes-tool, not a permanent wall: behind an
+# expander. Button labels are unchanged, so their state is unaffected.
+with st.sidebar.expander("Health checks", expanded=False):
+    if st.button("Check LLM Connection", use_container_width=True):
+        with st.sidebar:
+            with st.spinner(f"Testing {model}..."):
+                result = check_llm_health(model, _robin_cfg)
+            if result["status"] == "up":
+                st.sidebar.success(
+                    f"**{result['provider']}** — Connected ({result['latency_ms']}ms)"
+                )
             else:
-                st.sidebar.error(f"**0/{total} engines reachable**")
+                st.sidebar.error(
+                    f"**{result['provider']}** — Failed\n\n{result['error']}"
+                )
 
-            for r in engine_results:
-                if r["status"] == "up":
-                    st.sidebar.markdown(
-                        f"<div class='robin-engine'><span class='robin-dot ok'></span><span><b>{r['name']}</b> — {r['latency_ms']}ms</span></div>",
-                        unsafe_allow_html=True,
-                    )
+    if st.button("Check Search Engines", use_container_width=True):
+        with st.sidebar:
+            with st.spinner("Checking Tor proxy..."):
+                tor_result = check_tor_proxy()
+            if tor_result["status"] == "down":
+                st.sidebar.error(
+                    f"**Tor Proxy** — Not reachable\n\n{tor_result['error']}\n\n"
+                    "Ensure Tor is running: `sudo systemctl start tor`"
+                )
+            elif tor_result["status"] != "up":
+                st.sidebar.warning(
+                    f"**Tor Proxy** — Still starting\n\n{tor_result['error']}\n\n"
+                    "The engines cannot be reached until Tor has bootstrapped."
+                )
+            else:
+                st.sidebar.success(
+                    f"**Tor Proxy** — Connected ({tor_result['latency_ms']}ms)"
+                )
+                with st.spinner("Pinging 16 search engines via Tor..."):
+                    engine_results = check_search_engines()
+                up_count = sum(1 for r in engine_results if r["status"] == "up")
+                total = len(engine_results)
+                if up_count == total:
+                    st.sidebar.success(f"All {total} engines reachable")
+                elif up_count > 0:
+                    st.sidebar.warning(f"**{up_count}/{total} engines reachable**")
                 else:
-                    st.sidebar.markdown(
-                        f"<div class='robin-engine'><span class='robin-dot bad'></span><span><b>{r['name']}</b> — {r['error']}</span></div>",
-                        unsafe_allow_html=True,
-                    )
+                    st.sidebar.error(f"**0/{total} engines reachable**")
+
+                for r in engine_results:
+                    if r["status"] == "up":
+                        st.sidebar.markdown(
+                            f"<div class='robin-engine'><span class='robin-dot ok'></span><span><b>{r['name']}</b> — {r['latency_ms']}ms</span></div>",
+                            unsafe_allow_html=True,
+                        )
+                    else:
+                        st.sidebar.markdown(
+                            f"<div class='robin-engine'><span class='robin-dot bad'></span><span><b>{r['name']}</b> — {r['error']}</span></div>",
+                            unsafe_allow_html=True,
+                        )
 
 st.sidebar.divider()
 st.sidebar.subheader("Case Archive")
@@ -805,24 +945,34 @@ else:
     st.sidebar.caption("No saved investigations yet.")
 
 
-_hero_logo, _hero_text = st.columns([1, 4])
-with _hero_logo:
-    st.image(".github/assets/robin_logo.png", width=110)
-with _hero_text:
+# While a case is open the report owns the screen: the hero shrinks to a
+# slim bar. The full pitch only shows on the empty state.
+if st.session_state.get("active_investigation"):
     st.markdown(
-        """
-        <div class="robin-hero">
-            <p class="robin-eyebrow"><span class="seal"></span>Open case &nbsp;·&nbsp; Tor network</p>
-            <h1>Ask Robin anything about the dark web</h1>
-            <p>Every question opens a case. Robin refines it, searches the dark
-            web over Tor, and brings back a report with sources you can check.</p>
-            <span class="robin-pill">Searched over Tor</span>
-            <span class="robin-pill cool">Grounded in sources</span>
-            <span class="robin-pill cool">Saved investigations</span>
-        </div>
-        """,
+        "<div class='robin-hero-slim'>"
+        "<p class='robin-eyebrow'><span class='seal'></span>Case file — open &nbsp;·&nbsp; Tor network</p>"
+        "</div>",
         unsafe_allow_html=True,
     )
+else:
+    _hero_logo, _hero_text = st.columns([1, 4])
+    with _hero_logo:
+        st.image(".github/assets/robin_logo.png", width=110)
+    with _hero_text:
+        st.markdown(
+            """
+            <div class="robin-hero">
+                <p class="robin-eyebrow"><span class="seal"></span>Open case &nbsp;·&nbsp; Tor network</p>
+                <h1>Ask Robin anything about the dark web</h1>
+                <p>Every question opens a case. Robin refines it, searches the dark
+                web over Tor, and brings back a report with sources you can check.</p>
+                <span class="robin-pill">Searched over Tor</span>
+                <span class="robin-pill cool">Grounded in sources</span>
+                <span class="robin-pill cool">Saved investigations</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 with st.form("search_form", clear_on_submit=True):
     col_input, col_button = st.columns([10, 1])
@@ -838,9 +988,12 @@ status_slot = st.empty()
 stages_placeholder = st.empty()
 _stat_cols = st.columns(3)
 p1, p2, p3 = [col.empty() for col in _stat_cols]
-notes_placeholder = st.empty()
-sources_placeholder = st.empty()
+# Dossier order: the findings are the first thing on the page, then the
+# exhibits, then the case notes. Each placeholder holds its whole section
+# (header + panel), so the header always sits above its panel.
 findings_placeholder = st.empty()
+sources_placeholder = st.empty()
+notes_placeholder = st.empty()
 
 
 def _source_domain(link: str) -> str:
@@ -850,38 +1003,81 @@ def _source_domain(link: str) -> str:
         return link
 
 
+def _short_onion(domain: str) -> str:
+    """An onion address as a fingerprint, never a wall of text.
+
+    'oizxmnenuqr6zxlqwase3ftq2prje5fdiliti7l5hwiqbp7qxyjyd.onion'
+    reads as 'oizxmnenuqr6zxlq… .onion'. The full address still lives
+    in the link itself and in the title tooltip.
+    """
+    if domain.endswith(".onion") and len(domain) > 28:
+        return domain[:16] + "… .onion"
+    return domain
+
+
+def _section_head(num: str, eyebrow: str, title: str, note: str = "") -> None:
+    """One numbered dossier section header, same shape everywhere."""
+    _note = f"<p class='sec-note'>{note}</p>" if note else ""
+    st.markdown(
+        "<div class='robin-section'><span class='sec-num'>{}</span>"
+        "<div><p class='robin-eyebrow'>{}</p><h2>{}</h2>{}</div></div>".format(
+            num, eyebrow, title, _note
+        ),
+        unsafe_allow_html=True,
+    )
+
+
 def _render_source_cards(sources) -> None:
-    """Each source as its own card: number badge, title link, domain."""
+    """Each source as its own card: number badge, title link, domain.
+
+    Titles are cut at 90 characters — a repeated-word spam title is a
+    wall of noise, not a title — and onion domains show as a short
+    fingerprint. The full title is on hover; the full URL is the link.
+    """
     for i, item in enumerate(sources, 1):
         _title = item.get("title", "Untitled") or "Untitled"
+        _title = " ".join(_title.split())
+        _short_title = _title if len(_title) <= 90 else _title[:87].rstrip() + "…"
         _link = item.get("link", "") or ""
-        _domain = _source_domain(_link)
+        _domain = _short_onion(_source_domain(_link))
         st.markdown(
             "<div class='robin-source'><span class='num'>{}</span>"
-            "<a href='{}' target='_blank'>{}</a>"
-            "<div class='domain'>{}</div></div>".format(i, _link, _title, _domain),
+            "<a href='{}' target='_blank' title='{}'>{}</a>"
+            "<div class='domain'>{}</div>"
+            "<div class='meta'>Exhibit {:02d}</div></div>".format(
+                i, _link, _title.replace("'", "&#39;"), _short_title, _domain, i
+            ),
             unsafe_allow_html=True,
         )
 
 
 def _render_investigation_body(inv):
-    """Render Notes / Sources / Findings / Download for a stored investigation."""
-    with st.expander("Notes", expanded=False):
-        st.markdown(f"**Refined Query:** `{inv.get('refined', '')}`")
-        st.markdown(
-            f"**Model:** `{inv.get('model', '')}` &nbsp;&nbsp; "
-            f"**Domain:** {inv.get('preset_label') or inv.get('preset', '')}"
-        )
-        _counts = f"**Sources:** {len(inv.get('sources', []))}"
-        if inv.get("scraped"):
-            _counts += f" &nbsp;&nbsp; **Scraped:** {len(inv['scraped'])}"
-        st.markdown(_counts)
-    sources = inv.get("sources", [])
-    with st.expander(f"Exhibits ({len(sources)} sources)", expanded=False):
-        _render_source_cards(sources)
-    st.markdown("<p class='robin-eyebrow'>Case report</p><div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
+    """Render a stored investigation as a numbered dossier.
+
+    The question is the headline; the findings are section 01 and the
+    biggest thing on the page; exhibits and case notes follow.
+    """
+    _ts = inv.get("timestamp") or ""
+    _meta = " &nbsp;·&nbsp; ".join(
+        p for p in [
+            _ts[:16] if _ts else "",
+            inv.get("model", "") or "",
+            inv.get("preset_label") or inv.get("preset", "") or "",
+        ] if p
+    )
+    st.markdown(
+        "<div class='robin-case-head'>"
+        "<p class='robin-eyebrow'><span class='seal'></span>Case file — reopened</p>"
+        "<h1>{}</h1><p class='robin-case-meta'>{}</p></div>".format(
+            inv.get("query", ""), _meta
+        ),
+        unsafe_allow_html=True,
+    )
+    _section_head("01", "Case report", "Findings",
+                  "The report — read this first. Everything below it is evidence.")
     summary = inv.get("summary", "") or ""
     with st.container(border=True):
+        st.markdown("<p class='robin-eyebrow'>Case report</p><div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
         st.markdown(summary)
     if summary:
         now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
@@ -891,6 +1087,19 @@ def _render_investigation_body(inv):
             f'download="summary_{now}.md">Download report</a></div>'
         )
         st.markdown(href, unsafe_allow_html=True)
+    sources = inv.get("sources", [])
+    with st.expander(f"02 — Exhibits ({len(sources)} sources)", expanded=False):
+        _render_source_cards(sources)
+    with st.expander("03 — Case notes", expanded=False):
+        st.markdown(f"**Refined Query:** `{inv.get('refined', '')}`")
+        st.markdown(
+            f"**Model:** `{inv.get('model', '')}` &nbsp;&nbsp; "
+            f"**Domain:** {inv.get('preset_label') or inv.get('preset', '')}"
+        )
+        _counts = f"**Sources:** {len(inv.get('sources', []))}"
+        if inv.get("scraped"):
+            _counts += f" &nbsp;&nbsp; **Scraped:** {len(inv['scraped'])}"
+        st.markdown(_counts)
 
 
 def _followup_history_messages(chat_history, max_turns=5):
@@ -907,13 +1116,8 @@ def _followup_history_messages(chat_history, max_turns=5):
 
 def _render_chat_panel(inv):
     """Suggested pivots, chat history, clear control, and the follow-up input."""
-    st.divider()
-    st.markdown("<div class='robin-findings-head'><h2>Follow-up Chat</h2></div>", unsafe_allow_html=True)
-    st.markdown(
-        "<p class='robin-note'>Ask anything about this investigation — answers come "
-        "only from the sources and summary above, never from a fresh search.</p>",
-        unsafe_allow_html=True,
-    )
+    _section_head("04", "Follow-up", "Ask the case",
+                  "Answers come only from this investigation — never a fresh search.")
 
     # One click on a suggested pivot runs it as a new investigation.
     pivots = st.session_state.get("pivot_suggestions", [])
@@ -1023,7 +1227,7 @@ class _StageIndicator:
 
 def _render_stat(slot, title, value) -> None:
     slot.container(border=True).markdown(
-        "<div class='robin-stat colHeight'>"
+        "<div class='robin-stat'>"
         f"<p class='robin-stat-label'>{title}</p>"
         f"<p class='robin-stat-num'>{value}</p></div>",
         unsafe_allow_html=True,
@@ -1147,9 +1351,12 @@ if _do_run:
     def _on_stage(stage: str, inv) -> None:
         # The findings panel opens as the summary starts.
         if stage == "summarize" and _summary_view["slot"] is None:
-            with findings_placeholder.container(border=True):
-                st.markdown("<p class='robin-eyebrow'>Case report</p><div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
-                _summary_view["slot"] = st.empty()
+            with findings_placeholder.container():
+                _section_head("01", "Case report", "Findings",
+                              "The report — read this first. Everything below it is evidence.")
+                with st.container(border=True):
+                    st.markdown("<p class='robin-eyebrow'>Case report</p><div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
+                    _summary_view["slot"] = st.empty()
         _tiles.stage_started(stage, inv)
         _render_stage_tracker(stages_placeholder, stage)
         _indicator.show(_STAGE_LABELS.get(stage, ""))
@@ -1226,8 +1433,24 @@ if _do_run:
             ],
         )
 
+    with findings_placeholder.container():
+        _section_head("01", "Case report", "Findings",
+                      "The report — read this first. Everything below it is evidence.")
+        with st.container(border=True):
+            st.markdown("<p class='robin-eyebrow'>Case report</p><div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
+            st.markdown(investigation.summary)
+            now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            fname = f"summary_{now}.md"
+            b64 = base64.b64encode(investigation.summary.encode()).decode()
+            href = f'<div class="robin-download"><a href="data:file/markdown;base64,{b64}" download="{fname}">Download report</a></div>'
+            st.markdown(href, unsafe_allow_html=True)
+
+    with sources_placeholder.container():
+        with st.expander(f"02 — Exhibits ({len(investigation.filtered)} sources)", expanded=False):
+            _render_source_cards(investigation.filtered)
+
     with notes_placeholder.container():
-        with st.expander("Notes", expanded=False):
+        with st.expander("03 — Case notes", expanded=False):
             st.markdown(f"**Refined Query:** `{investigation.refined}`")
             st.markdown(f"**Model:** `{model}` &nbsp;&nbsp; **Domain:** {selected_preset_label}")
             st.markdown(
@@ -1235,19 +1458,6 @@ if _do_run:
                 f"**Filtered to:** {len(investigation.filtered)} &nbsp;&nbsp; "
                 f"**Scraped:** {len(investigation.scraped)}"
             )
-
-    with sources_placeholder.container():
-        with st.expander(f"Exhibits ({len(investigation.filtered)} sources)", expanded=False):
-            _render_source_cards(investigation.filtered)
-
-    with findings_placeholder.container(border=True):
-        st.markdown("<p class='robin-eyebrow'>Case report</p><div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
-        st.markdown(investigation.summary)
-        now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fname = f"summary_{now}.md"
-        b64 = base64.b64encode(investigation.summary.encode()).decode()
-        href = f'<div class="robin-download"><a href="data:file/markdown;base64,{b64}" download="{fname}">Download report</a></div>'
-        st.markdown(href, unsafe_allow_html=True)
 
     if investigation.saved_as:
         status_slot.success(
@@ -1288,12 +1498,5 @@ if _do_run:
 # investigation): render the active investigation and its chat panel.
 elif st.session_state.get("active_investigation"):
     _inv = st.session_state["active_investigation"]
-    _ts = _inv.get("timestamp")
-    st.markdown(
-        "<div class='robin-info-banner'><b>{}</b>{}</div>".format(
-            _inv.get("query", ""), f" &nbsp;·&nbsp; {_ts[:16]}" if _ts else ""
-        ),
-        unsafe_allow_html=True,
-    )
     _render_investigation_body(_inv)
     _render_chat_panel(_inv)
