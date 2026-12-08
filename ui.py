@@ -148,7 +148,7 @@ def _archive_label(inv) -> str:
     """A saved case as a human label: '8 Dec 2026, 17:00 — drugs'."""
     filename = inv.get("_filename", "") or ""
     match = re.search(r"(\d{8})_(\d{6})", filename)
-    query = (inv.get("query", "") or "")[:40]
+    query = (inv.get("query", "") or "").strip()[:40]
     if match:
         try:
             dt = datetime.strptime(match.group(1) + match.group(2), "%Y%m%d%H%M%S")
