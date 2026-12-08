@@ -132,3 +132,58 @@ def load_investigations(investigations_dir=None,
         data["_filename"] = path.name
         investigations.append(data)
     return investigations
+
+
+LAST_OPEN_FILENAME = "last_open.json"
+
+
+def save_last_open(filename, investigations_dir=None, cfg=None):
+    """Remember which investigation was last opened, for auto-reload."""
+    directory = resolve_dir(investigations_dir, cfg)
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / LAST_OPEN_FILENAME).write_text(
+            json.dumps({"filename": filename}), encoding="utf-8")
+    except OSError as exc:
+        logger.warning("Could not remember the last opened investigation (%s).", exc)
+
+
+def load_last_open(investigations_dir=None, cfg=None):
+    """The filename of the last opened investigation, or None."""
+    directory = resolve_dir(investigations_dir, cfg)
+    try:
+        data = json.loads((directory / LAST_OPEN_FILENAME).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if isinstance(data, dict):
+        return data.get("filename") or None
+    return None
+
+
+def clear_last_open(investigations_dir=None, cfg=None):
+    """Forget the last opened investigation (e.g. the case was closed)."""
+    directory = resolve_dir(investigations_dir, cfg)
+    try:
+        (directory / LAST_OPEN_FILENAME).unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def save_chat_messages(filename, messages, investigations_dir=None, cfg=None):
+    """Persist follow-up chat turns into a saved investigation file.
+
+    Returns True on success. A failure never raises: chat must keep working
+    even if the file cannot be written.
+    """
+    directory = resolve_dir(investigations_dir, cfg)
+    path = directory / filename
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return False
+        data["messages"] = list(messages or [])
+        path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        return True
+    except (OSError, ValueError) as exc:
+        logger.warning("Could not save chat history to %s (%s).", path, exc)
+        return False
