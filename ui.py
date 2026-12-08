@@ -123,7 +123,63 @@ st.markdown(
                 text-align: left;
             }
             .colHeight { max-height: 40vh; overflow-y: auto; text-align: center; }
-            .pTitle { font-weight: bold; color: #FF4B4B; margin-bottom: 0.5em; }
+            .pTitle { font-weight: bold; color: #FF5A5A; margin-bottom: 0.5em; }
+            /* Hero banner under the logo. */
+            .robin-hero {
+                background: linear-gradient(135deg, #1a1216 0%, #141a24 55%, #0f1f1c 100%);
+                border: 1px solid #2a3342;
+                border-radius: 16px;
+                padding: 18px 22px;
+                margin: 4px 0 18px 0;
+            }
+            .robin-hero h1 {
+                font-size: 30px;
+                line-height: 1.15;
+                margin: 0 0 6px 0;
+            }
+            .robin-hero p { color: #aeb8c6; margin: 0; font-size: 15px; }
+            .robin-pill {
+                display: inline-block;
+                font-size: 12px;
+                font-weight: 600;
+                color: #ffd9d9;
+                background: rgba(255, 90, 90, 0.14);
+                border: 1px solid rgba(255, 90, 90, 0.35);
+                border-radius: 999px;
+                padding: 3px 10px;
+                margin: 10px 6px 0 0;
+            }
+            .robin-pill.cool {
+                color: #c9f2e4;
+                background: rgba(45, 212, 160, 0.12);
+                border-color: rgba(45, 212, 160, 0.35);
+            }
+            /* Welcome / empty-state step cards. */
+            .robin-step {
+                background: #151b23;
+                border: 1px solid #2a3342;
+                border-radius: 14px;
+                padding: 16px;
+                height: 100%;
+            }
+            .robin-step h3 { font-size: 16px; margin: 0 0 6px 0; }
+            .robin-step p { color: #aeb8c6; font-size: 14px; margin: 0; }
+            .robin-step .num {
+                display: inline-block;
+                font-weight: 800;
+                color: #ff5a5a;
+                font-size: 20px;
+                margin-bottom: 6px;
+            }
+            .robin-note { color: #8b96a5; font-size: 13px; }
+            /* Stat tiles: bigger value, softer label. */
+            .robin-stat-num { font-size: 22px; font-weight: 800; margin: 2px 0 0 0; }
+            .robin-stat-label { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #8b96a5; margin: 0; }
+            /* Softer inputs and buttons. */
+            div[data-testid="stTextInput"] input { border-radius: 10px; }
+            div[data-testid="stFormSubmitButton"] button,
+            div[data-testid="stButton"] button[kind="primary"] { border-radius: 10px; }
+            section[data-testid="stSidebar"] h2 { font-size: 17px; }
     </style>""",
     unsafe_allow_html=True,
 )
@@ -131,6 +187,7 @@ st.markdown(
 
 st.sidebar.title("Robin")
 st.sidebar.text("AI-Powered Dark Web OSINT Tool")
+st.sidebar.caption("Search the dark web through Tor, then let the AI read it for you.")
 st.sidebar.markdown(
     """Made by [Apurv Singh Gautam](https://www.linkedin.com/in/apurvsinghgautam/)"""
 )
@@ -418,19 +475,33 @@ else:
     st.sidebar.caption("No saved investigations yet.")
 
 
-_, logo_col, _ = st.columns(3)
-with logo_col:
-    st.image(".github/assets/robin_logo.png", width=200)
+_hero_logo, _hero_text = st.columns([1, 4])
+with _hero_logo:
+    st.image(".github/assets/robin_logo.png", width=110)
+with _hero_text:
+    st.markdown(
+        """
+        <div class="robin-hero">
+            <h1>Ask Robin anything about the dark web</h1>
+            <p>AI-powered OSINT: your question is refined, searched over Tor, and
+            answered with sources you can check.</p>
+            <span class="robin-pill">Searched over Tor</span>
+            <span class="robin-pill cool">Grounded in sources</span>
+            <span class="robin-pill cool">Saved investigations</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 with st.form("search_form", clear_on_submit=True):
     col_input, col_button = st.columns([10, 1])
     query = col_input.text_input(
-        "Enter Dark Web Search Query",
-        placeholder="Enter Dark Web Search Query",
+        "What do you want to investigate?",
+        placeholder="e.g. Recent ransomware leaks mentioning hospitals",
         label_visibility="collapsed",
         key="query_input",
     )
-    run_button = col_button.form_submit_button("Run")
+    run_button = col_button.form_submit_button("Run", type="primary")
 
 status_slot = st.empty()
 _stat_cols = st.columns(3)
@@ -594,7 +665,9 @@ class _StageIndicator:
 
 def _render_stat(slot, title, value) -> None:
     slot.container(border=True).markdown(
-        f"<div class='colHeight'><p class='pTitle'>{title}</p><p>{value}</p></div>",
+        "<div class='colHeight'>"
+        f"<p class='robin-stat-label'>{title}</p>"
+        f"<p class='robin-stat-num'>{value}</p></div>",
         unsafe_allow_html=True,
     )
 
@@ -635,6 +708,51 @@ class _StatTiles:
             elif position == self._reached:
                 _render_stat(slot, title, "…")
 
+
+# Welcome state: shown only when nothing is running and nothing is loaded.
+if not st.session_state.get("active_investigation"):
+    _w1, _w2, _w3 = st.columns(3)
+    with _w1:
+        st.markdown(
+            "<div class='robin-step'><span class='num'>1</span>"
+            "<h3>Ask a question</h3>"
+            "<p>Type what you are looking for. Robin refines it into a search "
+            "query on its own.</p></div>",
+            unsafe_allow_html=True,
+        )
+    with _w2:
+        st.markdown(
+            "<div class='robin-step'><span class='num'>2</span>"
+            "<h3>Search over Tor</h3>"
+            "<p>Dark-web search engines are queried through Tor, and the pages "
+            "are scraped and filtered.</p></div>",
+            unsafe_allow_html=True,
+        )
+    with _w3:
+        st.markdown(
+            "<div class='robin-step'><span class='num'>3</span>"
+            "<h3>Read the summary</h3>"
+            "<p>The AI writes a findings report with sources, pivots and a "
+            "follow-up chat — then saves it.</p></div>",
+            unsafe_allow_html=True,
+        )
+    st.caption("Try an example — it only fills the search box, it does not run:")
+    _ex = st.columns(3)
+    _examples = [
+        "Recent ransomware leaks mentioning hospitals",
+        "Data breach chatter about a major retailer",
+        "Stolen credentials trading on dark-web forums",
+    ]
+    for _col, _q in zip(_ex, _examples):
+        if _col.button(_q, key=f"example_{_q[:12]}", use_container_width=True):
+            st.session_state["query_input"] = _q
+            st.rerun()
+    st.markdown(
+        "<p class='robin-note'>For lawful, educational investigations only. "
+        "Robin searches public dark-web sources through Tor; it never logs in, "
+        "buys, or interacts with anything it finds.</p>",
+        unsafe_allow_html=True,
+    )
 
 # A run is triggered by a submitted query OR a one-click pivot from the chat panel.
 _pivot_query = st.session_state.pop("pivot_query", None)
