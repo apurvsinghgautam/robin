@@ -209,6 +209,27 @@ def _persist_chat():
         save_chat_messages(_fn, st.session_state.get("chat_history", []))
 
 
+def _render_scroll_to_top_once() -> None:
+    """One-shot scroll-to-top for a freshly opened case.
+
+    Streamlit scrolls <main data-testid="stAppScrollToBottomContainer">
+    to the bottom whenever a chat input is on the page, so a fresh load
+    (or a Load click) with a case open lands scrolled down at the chat
+    input, with the case header and Close case button off-screen above.
+    A tiny same-origin component script resets the scroll a few times
+    shortly after mount, once Streamlit's own scroll has fired. It
+    renders only on the run that opens the case, so later reruns
+    (follow-up chat, expanders) are untouched.
+    """
+    components.html(
+        "<script>(function(){var d=window.parent.document;"
+        "function toTop(){var m=d.querySelector('main[data-testid=\"stAppScrollToBottomContainer\"]');"
+        "if(m){m.scrollTop=0;}window.parent.scrollTo(0,0);}"
+        "toTop();[100,300,600,1000].forEach(function(t){setTimeout(toTop,t);});})();</script>",
+        height=0,
+    )
+
+
 st.set_page_config(
     page_title="Robin: AI-Powered Dark Web OSINT Tool",
     page_icon="R",
@@ -1434,27 +1455,6 @@ def _render_source_cards(sources) -> None:
             ),
             unsafe_allow_html=True,
         )
-
-
-def _render_scroll_to_top_once() -> None:
-    """One-shot scroll-to-top for a freshly opened case.
-
-    Streamlit scrolls <main data-testid="stAppScrollToBottomContainer">
-    to the bottom whenever a chat input is on the page, so a fresh load
-    (or a Load click) with a case open lands scrolled down at the chat
-    input, with the case header and Close case button off-screen above.
-    A tiny same-origin component script resets the scroll a few times
-    shortly after mount, once Streamlit's own scroll has fired. It
-    renders only on the run that opens the case, so later reruns
-    (follow-up chat, expanders) are untouched.
-    """
-    components.html(
-        "<script>(function(){var d=window.parent.document;"
-        "function toTop(){var m=d.querySelector('main[data-testid=\"stAppScrollToBottomContainer\"]');"
-        "if(m){m.scrollTop=0;}window.parent.scrollTo(0,0);}"
-        "toTop();[100,300,600,1000].forEach(function(t){setTimeout(toTop,t);});})();</script>",
-        height=0,
-    )
 
 
 def _render_investigation_body(inv):
