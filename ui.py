@@ -114,6 +114,7 @@ def cached_scrape_multiple(filtered: list, threads: int, content_chars: int):
 st.set_page_config(
     page_title="Robin: AI-Powered Dark Web OSINT Tool",
     page_icon="R",
+    layout="wide",
     initial_sidebar_state="expanded",
 )
 
@@ -163,6 +164,13 @@ st.markdown(
                the UI chrome — a short fingerprint instead. The hero
                shrinks to a slim bar while a case is open, so the
                report owns the screen.
+               ULTRAWIDE PASS (user has an ultrawide screen): layout
+               is wide, but prose is capped — container 1680px,
+               findings text 1200px. The width is spent on layout
+               (two-column exhibits, three stat tiles), never on
+               longer lines. One "Findings" heading only; links in
+               the findings truncate with an ellipsis; the case meta
+               wraps only between items, never mid-phrase.
                ============================================================ */
             :root {
                 /* LangChain control room, in OKLCH. */
@@ -206,7 +214,12 @@ st.markdown(
                     Roboto, "Helvetica Neue", Arial, sans-serif;
                 -webkit-font-smoothing: antialiased;
             }
-            .block-container { padding-top: 1rem; padding-bottom: 2.5rem; }
+            /* Ultrawide layout: the page is wide, but prose is not.
+               The container caps at 1680px and findings prose caps at
+               1200px (about 75 characters at 18px). The extra width is
+               spent on layout — two-column exhibits, three stat tiles —
+               never on longer lines. */
+            .block-container { padding-top: 1rem; padding-bottom: 2.5rem; max-width: 1680px; }
             /* Size carries hierarchy, weight does not (LangChain). */
             h1 { font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 300; color: var(--text); }
             h2 { font-size: 15px; line-height: 1.35; letter-spacing: -0.01em; font-weight: 300; }
@@ -430,6 +443,17 @@ st.markdown(
                 font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
                 margin-top: 6px;
             }
+            /* Ultrawide: exhibits read as a two-column grid instead of
+               one long list — the width is spent on scanning, not on
+               longer lines. Below 1100px it stays one column. If the
+               expander DOM ever changes, this rule quietly stops
+               matching and the list is one column again. */
+            @media (min-width: 1100px) {
+                div[data-testid="stExpanderDetails"]:has(.robin-source) > div[data-testid="stVerticalBlock"] {
+                    display: grid; grid-template-columns: 1fr 1fr;
+                    column-gap: 16px; align-items: start;
+                }
+            }
 
             /* Pipeline stepper: an agent-graph node diagram (LangChain) —
                a line with nodes, motion carries, don't cut. Chips animate
@@ -510,12 +534,13 @@ st.markdown(
             }
             .robin-error-head h3 { margin: 0; font-size: 16px; color: var(--text); }
 
-            /* Findings header + download button. The download is the one
-               bright fill: pale ice, night label — same as Run. */
-            .robin-findings-head {
-                display: flex; align-items: baseline; gap: 10px; margin: 6px 0 2px 0;
-            }
-            .robin-findings-head h2 { font-size: 20px; }
+            /* The findings panel is found by its marker, not by a visible
+               heading — the section head above it already says "01
+               Findings". The marker stays in the DOM (empty, hidden) so
+               the :has() rules below still find the panel. */
+            .robin-findings-head:empty { display: none; }
+            /* Download button: the one bright fill — pale ice, night
+               label, same as Run. */
             .robin-download a {
                 display: inline-block; background: var(--primary);
                 color: var(--on-primary) !important;
@@ -569,7 +594,13 @@ st.markdown(
             .robin-case-meta {
                 font-family: var(--mono); font-size: 12px;
                 letter-spacing: 0.06em; color: var(--faint); margin: 0;
+                display: flex; flex-wrap: wrap; align-items: baseline;
+                column-gap: 10px;
             }
+            /* Meta items never break mid-phrase: the row wraps only
+               between items, never inside one. */
+            .robin-case-meta .meta-item { white-space: nowrap; }
+            .robin-case-meta .meta-sep { color: var(--faint); }
             /* Slim hero while a case is open: the results own the page,
                the pitch does not. */
             .robin-hero-slim {
@@ -589,11 +620,11 @@ st.markdown(
             }
             div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) p {
                 font-size: 18px; line-height: 1.7; color: var(--text);
-                margin: 0 0 14px 0;
+                margin: 0 0 14px 0; max-width: 1200px;
             }
             div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) li {
                 font-size: 17px; line-height: 1.6; color: var(--text);
-                margin-bottom: 8px;
+                margin-bottom: 8px; max-width: 1200px;
             }
             div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) h1 {
                 font-size: 28px; margin: 18px 0 10px 0;
@@ -610,21 +641,20 @@ st.markdown(
                 color: var(--text);
             }
             /* Links inside a report are evidence, not prose: mono, small,
-               and they wrap instead of running off the page. */
+               and truncated to one line with an ellipsis — a long onion
+               URL never becomes a wall of text. The full URL is still
+               the link target. */
             div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) a {
                 font-family: var(--mono); font-size: 14px;
-                word-break: break-all; overflow-wrap: anywhere;
+                display: inline-block; max-width: 100%;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+                vertical-align: bottom;
             }
             div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) code {
                 font-size: 14px;
             }
             div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) hr {
                 border-color: var(--line-soft); margin: 20px 0;
-            }
-            /* Findings header inside the panel: eyebrow + big display title. */
-            .robin-findings-head h2 {
-                font-size: 26px; font-weight: 300; letter-spacing: -0.02em;
-                line-height: 1.15;
             }
             /* Chat bubbles read at a glance: bigger text, clearer split. */
             [data-testid="stChatMessage"] p { font-size: 16px; line-height: 1.6; }
@@ -1058,12 +1088,14 @@ def _render_investigation_body(inv):
     biggest thing on the page; exhibits and case notes follow.
     """
     _ts = inv.get("timestamp") or ""
-    _meta = " &nbsp;·&nbsp; ".join(
-        p for p in [
+    _meta = "<span class='meta-sep'>·</span>".join(
+        "<span class='meta-item'>{}</span>".format(p)
+        for p in [
             _ts[:16] if _ts else "",
             inv.get("model", "") or "",
             inv.get("preset_label") or inv.get("preset", "") or "",
-        ] if p
+        ]
+        if p
     )
     st.markdown(
         "<div class='robin-case-head'>"
@@ -1077,7 +1109,7 @@ def _render_investigation_body(inv):
                   "The report — read this first. Everything below it is evidence.")
     summary = inv.get("summary", "") or ""
     with st.container(border=True):
-        st.markdown("<p class='robin-eyebrow'>Case report</p><div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
+        st.markdown("<div class='robin-findings-head' aria-hidden='true'></div>", unsafe_allow_html=True)
         st.markdown(summary)
     if summary:
         now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
@@ -1355,7 +1387,7 @@ if _do_run:
                 _section_head("01", "Case report", "Findings",
                               "The report — read this first. Everything below it is evidence.")
                 with st.container(border=True):
-                    st.markdown("<p class='robin-eyebrow'>Case report</p><div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
+                    st.markdown("<div class='robin-findings-head' aria-hidden='true'></div>", unsafe_allow_html=True)
                     _summary_view["slot"] = st.empty()
         _tiles.stage_started(stage, inv)
         _render_stage_tracker(stages_placeholder, stage)
@@ -1437,7 +1469,7 @@ if _do_run:
         _section_head("01", "Case report", "Findings",
                       "The report — read this first. Everything below it is evidence.")
         with st.container(border=True):
-            st.markdown("<p class='robin-eyebrow'>Case report</p><div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
+            st.markdown("<div class='robin-findings-head' aria-hidden='true'></div>", unsafe_allow_html=True)
             st.markdown(investigation.summary)
             now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
             fname = f"summary_{now}.md"

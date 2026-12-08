@@ -45,7 +45,7 @@ PRESET_PROMPTS = {
     Rules:
     0. STRICT GROUNDING: Only report artifacts, IOCs, and claims explicitly present in the provided INPUT data. Do not infer, extrapolate, or fabricate anything absent from the input — if evidence isn't there, omit it rather than speculate.
     1. Analyze the Darkweb OSINT data provided using links and their raw text.
-    2. Output the Source Links referenced for the analysis.
+    2. Cite sources by their number in the analysis (e.g. [1], [2]) — never paste a raw URL into the analysis text; the full links are shown separately in the Exhibits section.
     3. Provide a detailed, contextual, evidence-based technical analysis of the data.
     4. Provide intellgience artifacts along with their context visible in the data.
     5. The artifacts can include indicators like name, email, phone, cryptocurrency addresses, domains, darkweb markets, forum names, threat actor information, malware names, TTPs, etc.
@@ -60,9 +60,6 @@ PRESET_PROMPTS = {
 
     ## Input Query
     {query}
-
-    ## Source Links Referenced for Analysis
-    - every source link used for the analysis
 
     ## Investigation Artifacts
     - each technical artifact with its context (name, email, phone, cryptocurrency address, domain, darkweb market, forum name, threat actor, malware name, TTP, etc.)
@@ -81,7 +78,7 @@ PRESET_PROMPTS = {
     Rules:
     0. STRICT GROUNDING: Only report artifacts, IOCs, and claims explicitly present in the provided INPUT data. Do not infer, extrapolate, or fabricate anything absent from the input — if evidence isn't there, omit it rather than speculate.
     1. Analyze the Darkweb OSINT data provided using links and their raw text.
-    2. Output the Source Links referenced for the analysis.
+    2. Cite sources by their number in the analysis (e.g. [1], [2]) — never paste a raw URL into the analysis text; the full links are shown separately in the Exhibits section.
     3. Focus specifically on ransomware groups, malware families, exploit kits, and attack infrastructure.
     4. Identify malware indicators: file hashes, C2 domains/IPs, staging URLs, payload names, and obfuscation techniques.
     5. Map TTPs to MITRE ATT&CK where possible.
@@ -95,9 +92,6 @@ PRESET_PROMPTS = {
 
     ## Input Query
     {query}
-
-    ## Source Links Referenced for Analysis
-    - every source link used for the analysis
 
     ## Malware / Ransomware Indicators
     - each indicator as a bullet (hashes, C2s, payload names, TTPs)
@@ -119,7 +113,7 @@ PRESET_PROMPTS = {
     Rules:
     0. STRICT GROUNDING: Only report artifacts, IOCs, and claims explicitly present in the provided INPUT data. Do not infer, extrapolate, or fabricate anything absent from the input — if evidence isn't there, omit it rather than speculate.
     1. Analyze the Darkweb OSINT data provided using links and their raw text.
-    2. Output the Source Links referenced for the analysis.
+    2. Cite sources by their number in the analysis (e.g. [1], [2]) — never paste a raw URL into the analysis text; the full links are shown separately in the Exhibits section.
     3. Focus on personally identifiable information (PII): names, emails, phone numbers, addresses, SSNs, passport data, financial account details.
     4. Identify breach sources, data brokers, and marketplaces selling personal data.
     5. Assess exposure severity: what data is available and how actionable is it for a threat actor.
@@ -132,9 +126,6 @@ PRESET_PROMPTS = {
 
     ## Input Query
     {query}
-
-    ## Source Links Referenced for Analysis
-    - every source link used for the analysis
 
     ## Exposed PII Artifacts
     - each artifact as a bullet (type, value, source context)
@@ -159,7 +150,7 @@ PRESET_PROMPTS = {
     Rules:
     0. STRICT GROUNDING: Only report artifacts, IOCs, and claims explicitly present in the provided INPUT data. Do not infer, extrapolate, or fabricate anything absent from the input — if evidence isn't there, omit it rather than speculate.
     1. Analyze the Darkweb OSINT data provided using links and their raw text.
-    2. Output the Source Links referenced for the analysis.
+    2. Cite sources by their number in the analysis (e.g. [1], [2]) — never paste a raw URL into the analysis text; the full links are shown separately in the Exhibits section.
     3. Focus on leaked corporate data: credentials, source code, internal documents, financial records, employee data, customer databases.
     4. Identify threat actors, insider threat indicators, and data broker activity targeting the organization.
     5. Assess business impact: what competitive or operational damage could result from the exposure.
@@ -172,9 +163,6 @@ PRESET_PROMPTS = {
 
     ## Input Query
     {query}
-
-    ## Source Links Referenced for Analysis
-    - every source link used for the analysis
 
     ## Leaked Corporate Artifacts
     - each artifact as a bullet (credentials, documents, source code, databases)
