@@ -83,7 +83,7 @@ def _render_no_results(headline: str, hints: list) -> None:
     """
     _hint_items = "".join(f"<li>{h.lstrip('- ').strip()}</li>" for h in hints)
     st.markdown(
-        "<div class='robin-empty'><h3>🔍 {}</h3><ul>{}</ul></div>".format(headline, _hint_items),
+        "<div class='robin-empty'><h3>{}</h3><ul>{}</ul></div>".format(headline, _hint_items),
         unsafe_allow_html=True,
     )
     st.stop()
@@ -113,197 +113,332 @@ def cached_scrape_multiple(filtered: list, threads: int, content_chars: int):
 
 st.set_page_config(
     page_title="Robin: AI-Powered Dark Web OSINT Tool",
-    page_icon="🕵️‍♂️",
+    page_icon="R",
     initial_sidebar_state="expanded",
 )
 
 st.markdown(
     """
     <style>
+            /* ============================================================
+               ROBIN DESIGN SYSTEM — named tokens, not one-off CSS.
+               Sources (user's starred/saved Instagram design posts):
+               - @griffinwooldridge1 / Damir Sokolovsky (2026-11-17):
+                 an AI dashboard screams AI when it has uneven spacing,
+                 a glowing gradient, emoji icons and metrics with no
+                 comparison. Fix: even spacing, no glow, clean line
+                 icons, every number says what it is.
+               - @uday.posia (2026-11-30) / Anthropic Frontend Aesthetics:
+                 raw Claude output drifts to safe average design (Inter,
+                 purple gradients on white). Fix: name the font, colours,
+                 timing and every move in a system.
+               - @designmotionhq (2026-12-02): mix colour in OKLCH, not
+                 sRGB, so gradients keep their colour. Applied here:
+                 every colour token is OKLCH; gradients are gone anyway.
+               - @agi_point (2026-12-02): Hallmark / Astryx / Hairline /
+                 Unslop — a reusable design system instead of one-off
+                 prompting; Hairline's rule: clean 1px lines.
+               - @ryannaghib (2026-12-02): name the effect explicitly.
+                 Used here: "hover lift" on cards, "focus ring" on
+                 inputs, "press" on buttons. The rest of the 10 effects
+                 (glass shatter, silk page, flashlight) cannot exist in
+                 Streamlit and were not faked.
+               - @theglidestudio (2026-11-15): motion carries, don't cut.
+                 Stage changes animate; nothing just appears.
+               - @charles.unemployed (2026-11-12): 12 animation
+                 principles + Fitts's law — slow in/out easing,
+                 anticipation on press, staging (one focal point per
+                 screen), big hit targets.
+               - @getkeyframes (2026-12-05): a named system is what
+                 makes output look designed. This block is that system.
+               ============================================================ */
+            :root {
+                --bg: oklch(0.16 0.01 250);
+                --surface: oklch(0.20 0.012 250);
+                --surface-2: oklch(0.235 0.012 250);
+                --line: oklch(0.32 0.012 250);
+                --line-soft: oklch(0.26 0.012 250);
+                --text: oklch(0.93 0.005 250);
+                --muted: oklch(0.68 0.012 250);
+                --faint: oklch(0.55 0.012 250);
+                --accent: oklch(0.62 0.19 25);
+                --accent-soft: oklch(0.62 0.19 25 / 0.12);
+                --accent-line: oklch(0.62 0.19 25 / 0.45);
+                --ok: oklch(0.74 0.13 165);
+                --warn: oklch(0.79 0.12 85);
+                --info: oklch(0.73 0.08 250);
+                --radius: 12px;
+                --radius-sm: 8px;
+                --ease: cubic-bezier(0.22, 1, 0.36, 1);
+                --speed: 160ms;
+            }
+            .stApp {
+                background: var(--bg);
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                    Roboto, "Helvetica Neue", Arial, sans-serif;
+                -webkit-font-smoothing: antialiased;
+            }
+            .block-container { padding-top: 1rem; padding-bottom: 2.5rem; }
+            h1 { font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 750; }
+            h2 { font-size: 15px; line-height: 1.35; letter-spacing: 0.01em; font-weight: 700; }
+            h3 { font-size: 14px; font-weight: 700; }
+            a { color: var(--accent); }
+            .robin-label {
+                font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+                color: var(--faint); font-weight: 700; margin: 0;
+            }
             .aStyle {
-                font-size: 18px;
-                font-weight: bold;
-                padding: 5px;
-                padding-left: 0px;
-                text-align: left;
+                font-size: 18px; font-weight: bold; padding: 5px;
+                padding-left: 0px; text-align: left;
             }
             .colHeight { max-height: 40vh; overflow-y: auto; text-align: center; }
-            .pTitle { font-weight: bold; color: #FF5A5A; margin-bottom: 0.5em; }
-            /* Hero banner under the logo. */
+            .pTitle { font-weight: bold; color: var(--accent); margin-bottom: 0.5em; }
+
+            /* Hero: flat surface, hairline border, no gradient, no glow.
+               One focal point per screen (staging): the search box. */
             .robin-hero {
-                background: linear-gradient(135deg, #1a1216 0%, #141a24 55%, #0f1f1c 100%);
-                border: 1px solid #2a3342;
-                border-radius: 16px;
-                padding: 18px 22px;
-                margin: 4px 0 18px 0;
+                background: var(--surface);
+                border: 1px solid var(--line-soft);
+                border-radius: var(--radius);
+                padding: 16px 20px;
+                margin: 4px 0 16px 0;
             }
-            .robin-hero h1 {
-                font-size: 30px;
-                line-height: 1.15;
-                margin: 0 0 6px 0;
-            }
-            .robin-hero p { color: #aeb8c6; margin: 0; font-size: 15px; }
+            .robin-hero h1 { margin: 0 0 4px 0; }
+            .robin-hero p { color: var(--muted); margin: 0; font-size: 14px; line-height: 1.5; }
             .robin-pill {
-                display: inline-block;
-                font-size: 12px;
-                font-weight: 600;
-                color: #ffd9d9;
-                background: rgba(255, 90, 90, 0.14);
-                border: 1px solid rgba(255, 90, 90, 0.35);
-                border-radius: 999px;
-                padding: 3px 10px;
-                margin: 10px 6px 0 0;
+                display: inline-flex; align-items: center; gap: 6px;
+                font-size: 12px; font-weight: 600; color: var(--muted);
+                background: transparent; border: 1px solid var(--line);
+                border-radius: 999px; padding: 3px 10px; margin: 10px 6px 0 0;
             }
-            .robin-pill.cool {
-                color: #c9f2e4;
-                background: rgba(45, 212, 160, 0.12);
-                border-color: rgba(45, 212, 160, 0.35);
+            .robin-pill::before {
+                content: ""; width: 6px; height: 6px; border-radius: 50%;
+                background: var(--ok);
             }
-            /* Welcome / empty-state step cards. */
+            .robin-pill.cool::before { background: var(--info); }
+
+            /* Welcome step cards: flat, even spacing, hover lift. */
             .robin-step {
-                background: #151b23;
-                border: 1px solid #2a3342;
-                border-radius: 14px;
+                background: var(--surface);
+                border: 1px solid var(--line-soft);
+                border-radius: var(--radius);
                 padding: 16px;
                 height: 100%;
+                transition: transform var(--speed) var(--ease),
+                    border-color var(--speed) var(--ease);
             }
-            .robin-step h3 { font-size: 16px; margin: 0 0 6px 0; }
-            .robin-step p { color: #aeb8c6; font-size: 14px; margin: 0; }
+            .robin-step:hover { transform: translateY(-2px); border-color: var(--line); }
+            .robin-step h3 { font-size: 15px; margin: 0 0 4px 0; }
+            .robin-step p { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 0; }
             .robin-step .num {
-                display: inline-block;
-                font-weight: 800;
-                color: #ff5a5a;
-                font-size: 20px;
-                margin-bottom: 6px;
+                display: inline-block; font-weight: 800; color: var(--accent);
+                font-size: 13px; letter-spacing: 0.08em; margin-bottom: 8px;
             }
-            .robin-note { color: #8b96a5; font-size: 13px; }
-            /* Stat tiles: bigger value, softer label. */
-            .robin-stat-num { font-size: 22px; font-weight: 800; margin: 2px 0 0 0; }
-            .robin-stat-label { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #8b96a5; margin: 0; }
-            /* Softer inputs and buttons. */
-            div[data-testid="stTextInput"] input { border-radius: 10px; }
-            div[data-testid="stFormSubmitButton"] button,
-            div[data-testid="stButton"] button[kind="primary"] { border-radius: 10px; }
-            section[data-testid="stSidebar"] h2 { font-size: 17px; }
+            .robin-note { color: var(--faint); font-size: 12px; line-height: 1.5; }
 
-            /* ---- Whole-app polish (all screens, not just the landing) ---- */
-            .block-container { padding-top: 1.2rem; }
-            h1, h2, h3 { letter-spacing: -0.01em; }
-            a { color: #ff7a7a; }
-            /* Sidebar: brand + sections. */
-            section[data-testid="stSidebar"] { background: #0d1219; }
-            section[data-testid="stSidebar"] h2 {
-                font-size: 15px; text-transform: uppercase; letter-spacing: 0.09em;
-                color: #ff8a8a; margin-top: 1.1rem;
+            /* Stat tiles: number + what it is, always. */
+            .robin-stat-num {
+                font-size: 22px; font-weight: 750; margin: 2px 0 0 0;
+                font-variant-numeric: tabular-nums;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
             }
-            section[data-testid="stSidebar"] h3 { font-size: 15px; color: #e8ecf1; }
-            section[data-testid="stSidebar"] .stSelectbox label,
-            section[data-testid="stSidebar"] .stSlider label { color: #aeb8c6; font-weight: 600; }
-            section[data-testid="stSidebar"] [data-testid="stExpander"] {
-                background: #121924; border: 1px solid #232d3d; border-radius: 12px;
+            .robin-stat-label {
+                font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+                color: var(--faint); font-weight: 700; margin: 0;
             }
-            /* Buttons everywhere: rounded, clear primary. */
-            div[data-testid="stButton"] button {
-                border-radius: 10px; border: 1px solid #2a3342;
-                background: #171e29; color: #e8ecf1; font-weight: 600;
+            .robin-stat {
+                border: 1px solid var(--line-soft); border-radius: var(--radius);
+                background: var(--surface); padding: 12px 14px;
             }
-            div[data-testid="stButton"] button:hover { border-color: #ff5a5a; color: #ffd9d9; }
-            div[data-testid="stButton"] button[kind="primary"] {
-                background: linear-gradient(135deg, #ff5a5a, #e04a7a);
-                border: none; color: #fff;
+
+            /* Controls: flat, hairline, focus ring, press anticipation. */
+            div[data-testid="stTextInput"] input,
+            div[data-testid="stTextArea"] textarea,
+            div[data-testid="stSelectbox"] > div > div {
+                background: var(--surface-2);
+                border: 1px solid var(--line);
+                border-radius: var(--radius-sm);
+                transition: border-color var(--speed) var(--ease),
+                    box-shadow var(--speed) var(--ease);
             }
+            div[data-testid="stTextInput"] input:focus,
+            div[data-testid="stTextArea"] textarea:focus {
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3px var(--accent-soft);
+            }
+            div[data-testid="stButton"] button,
             div[data-testid="stFormSubmitButton"] button {
-                background: linear-gradient(135deg, #ff5a5a, #e04a7a);
-                border: none; color: #fff; font-weight: 700;
+                border-radius: var(--radius-sm);
+                font-weight: 650;
+                transition: transform var(--speed) var(--ease),
+                    background var(--speed) var(--ease),
+                    border-color var(--speed) var(--ease);
             }
-            /* Sliders / selects / text areas. */
+            div[data-testid="stButton"] button {
+                border: 1px solid var(--line);
+                background: var(--surface-2); color: var(--text);
+            }
+            div[data-testid="stButton"] button:hover { border-color: var(--accent-line); }
+            div[data-testid="stButton"] button:active,
+            div[data-testid="stFormSubmitButton"] button:active { transform: scale(0.98); }
+            div[data-testid="stButton"] button[kind="primary"],
+            div[data-testid="stFormSubmitButton"] button {
+                background: var(--accent); border: none; color: #fff; font-weight: 700;
+            }
+            div[data-testid="stButton"] button[kind="primary"]:hover,
+            div[data-testid="stFormSubmitButton"] button:hover { filter: brightness(1.08); }
+            div[data-testid="stButton"] button:focus-visible,
+            div[data-testid="stFormSubmitButton"] button:focus-visible {
+                box-shadow: 0 0 0 3px var(--accent-soft); outline: none;
+            }
             div[data-testid="stSlider"] [data-baseweb="slider"] { padding-top: 2px; }
-            div[data-testid="stSelectbox"] > div > div, div[data-testid="stTextInput"] input,
-            div[data-testid="stTextArea"] textarea {
-                background: #121924; border: 1px solid #2a3342; border-radius: 10px;
+
+            /* Sidebar: darker panel, micro-label section headers. */
+            section[data-testid="stSidebar"] { background: oklch(0.135 0.01 250); }
+            section[data-testid="stSidebar"] h2 {
+                font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em;
+                color: var(--faint); margin-top: 1.25rem;
             }
-            div[data-testid="stTextInput"] input:focus, div[data-testid="stTextArea"] textarea:focus {
-                border-color: #ff5a5a;
+            section[data-testid="stSidebar"] h3 { font-size: 14px; color: var(--text); }
+            section[data-testid="stSidebar"] .stSelectbox label,
+            section[data-testid="stSidebar"] .stSlider label { color: var(--muted); font-weight: 600; }
+            section[data-testid="stSidebar"] [data-testid="stExpander"] {
+                background: var(--surface); border: 1px solid var(--line-soft);
+                border-radius: var(--radius);
             }
-            /* Expanders as cards. */
+            /* Expanders as cards, everywhere. */
             [data-testid="stExpander"] {
-                background: #10161f; border: 1px solid #232d3d; border-radius: 14px;
+                background: var(--surface); border: 1px solid var(--line-soft);
+                border-radius: var(--radius);
             }
-            [data-testid="stExpander"] summary { font-weight: 700; }
-            /* Alerts: soft cards instead of flat banners. */
-            [data-testid="stAlert"] { border-radius: 14px; border: 1px solid #2a3342; }
-            [data-testid="stAlertSuccess"] { border-left: 4px solid #2dd4a0; }
-            [data-testid="stAlertError"] { border-left: 4px solid #ff5a5a; }
-            [data-testid="stAlertWarning"] { border-left: 4px solid #f5b942; }
-            [data-testid="stAlertInfo"] { border-left: 4px solid #6ea8fe; }
-            /* Spinners / status. */
-            .stSpinner > div { color: #ffd9d9; }
-            /* Chat bubbles. */
+            [data-testid="stExpander"] summary { font-weight: 650; font-size: 14px; }
+            /* Alerts: flat cards with a status edge, never flat banners. */
+            [data-testid="stAlert"] {
+                border-radius: var(--radius); border: 1px solid var(--line-soft);
+                background: var(--surface);
+            }
+            [data-testid="stAlertSuccess"] { border-left: 3px solid var(--ok); }
+            [data-testid="stAlertError"] { border-left: 3px solid var(--accent); }
+            [data-testid="stAlertWarning"] { border-left: 3px solid var(--warn); }
+            [data-testid="stAlertInfo"] { border-left: 3px solid var(--info); }
+            .stSpinner > div { color: var(--text); }
+
+            /* Chat: user and assistant read differently at a glance. */
             [data-testid="stChatMessage"] {
-                background: #121924; border: 1px solid #232d3d;
-                border-radius: 14px; padding: 6px 10px; margin-bottom: 10px;
+                background: var(--surface); border: 1px solid var(--line-soft);
+                border-radius: var(--radius); padding: 8px 12px; margin-bottom: 10px;
             }
-            [data-testid="stChatMessage"] [data-testid="stChatMessageAvatarUser"] svg { color: #ff8a8a; }
-            [data-testid="stChatInput"] { border-radius: 12px; }
-            /* Source cards. */
+            [data-testid="stChatMessageAvatarUser"] { background: var(--accent-soft); border-radius: 50%; }
+            [data-testid="stChatInput"] { border-radius: var(--radius); }
+
+            /* Source cards: index square, title, domain; hover lift. */
             .robin-source {
-                background: #121924; border: 1px solid #232d3d; border-radius: 12px;
-                padding: 12px 14px; margin: 8px 0;
+                background: var(--surface); border: 1px solid var(--line-soft);
+                border-radius: var(--radius); padding: 12px 14px; margin: 8px 0;
+                transition: transform var(--speed) var(--ease),
+                    border-color var(--speed) var(--ease);
             }
-            .robin-source:hover { border-color: #ff5a5a; }
+            .robin-source:hover { transform: translateY(-2px); border-color: var(--line); }
             .robin-source .num {
-                display: inline-block; font-weight: 800; color: #ff5a5a;
-                background: rgba(255, 90, 90, 0.12); border-radius: 8px;
-                padding: 1px 8px; margin-right: 8px; font-size: 13px;
+                display: inline-block; font-weight: 750; color: var(--accent);
+                background: var(--accent-soft); border-radius: 6px;
+                padding: 1px 8px; margin-right: 8px; font-size: 12px;
+                font-variant-numeric: tabular-nums;
             }
-            .robin-source a { font-weight: 700; color: #e8ecf1; text-decoration: none; }
-            .robin-source a:hover { color: #ff8a8a; text-decoration: underline; }
-            .robin-source .domain { color: #8b96a5; font-size: 12px; margin-top: 2px; }
-            /* Pipeline stage tracker. */
-            .robin-stages { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px 0; }
+            .robin-source a { font-weight: 650; color: var(--text); text-decoration: none; }
+            .robin-source a:hover { color: var(--accent); text-decoration: underline; }
+            .robin-source .domain { color: var(--faint); font-size: 12px; margin-top: 2px; }
+
+            /* Pipeline stepper: a line with nodes — motion carries, don't cut.
+               Chips animate between states instead of snapping. */
+            .robin-stages {
+                position: relative; display: flex; flex-wrap: wrap; gap: 6px;
+                margin: 12px 0 4px 0;
+            }
+            .robin-stages::before {
+                content: ""; position: absolute; left: 12px; right: 12px; top: 50%;
+                height: 1px; background: var(--line-soft); z-index: 0;
+            }
             .robin-stage {
-                font-size: 12px; font-weight: 600; color: #8b96a5;
-                border: 1px solid #232d3d; border-radius: 999px; padding: 4px 10px;
-                background: #10161f;
+                position: relative; z-index: 1;
+                display: inline-flex; align-items: center; gap: 6px;
+                font-size: 12px; font-weight: 600; color: var(--faint);
+                border: 1px solid var(--line-soft); border-radius: 999px;
+                padding: 4px 10px; background: var(--bg);
+                transition: color var(--speed) var(--ease),
+                    border-color var(--speed) var(--ease),
+                    background var(--speed) var(--ease);
             }
-            .robin-stage.done { color: #c9f2e4; border-color: rgba(45, 212, 160, 0.4); background: rgba(45, 212, 160, 0.08); }
-            .robin-stage.now { color: #fff; border-color: #ff5a5a; background: rgba(255, 90, 90, 0.18); }
-            /* Provider / engine status rows. */
+            .robin-stage .dot {
+                width: 7px; height: 7px; border-radius: 50%;
+                background: var(--faint); flex: none;
+                transition: background var(--speed) var(--ease);
+            }
+            .robin-stage.done { color: var(--muted); border-color: var(--line-soft); }
+            .robin-stage.done .dot { background: var(--ok); }
+            .robin-stage.now {
+                color: var(--text); border-color: var(--accent-line);
+                background: var(--accent-soft);
+            }
+            .robin-stage.now .dot { background: var(--accent); animation: robin-pulse 1.2s ease-in-out infinite; }
+            @keyframes robin-pulse {
+                0%, 100% { opacity: 1; } 50% { opacity: 0.35; }
+            }
+
+            /* Provider / engine status rows: clean dots, not emoji. */
             .robin-provider {
-                border: 1px solid #232d3d; border-radius: 10px; padding: 7px 10px;
-                margin: 4px 0; font-size: 13px; background: #10161f;
+                border: 1px solid var(--line-soft); border-radius: 10px;
+                padding: 8px 10px; margin: 4px 0; font-size: 13px;
+                background: var(--surface);
+                display: flex; align-items: center; gap: 8px;
             }
-            .robin-provider.ok { border-left: 3px solid #2dd4a0; }
-            .robin-provider.warn { border-left: 3px solid #f5b942; }
-            .robin-provider.info { border-left: 3px solid #6ea8fe; }
-            .robin-engine { color: #aeb8c6; font-size: 13px; padding: 2px 0 2px 8px; }
-            /* Empty / no-result card. */
+            .robin-provider.ok { border-left: 3px solid var(--ok); }
+            .robin-provider.warn { border-left: 3px solid var(--warn); }
+            .robin-provider.info { border-left: 3px solid var(--info); }
+            .robin-dot {
+                width: 8px; height: 8px; border-radius: 50%; flex: none;
+            }
+            .robin-dot.ok { background: var(--ok); }
+            .robin-dot.warn { background: var(--warn); }
+            .robin-dot.info { background: var(--info); }
+            .robin-dot.bad { background: var(--accent); }
+            .robin-engine {
+                color: var(--muted); font-size: 13px; padding: 2px 0 2px 8px;
+                display: flex; align-items: center; gap: 8px;
+                font-variant-numeric: tabular-nums;
+            }
+
+            /* Empty / no-result card and error header. */
             .robin-empty {
-                background: #121924; border: 1px solid #2a3342; border-left: 4px solid #f5b942;
-                border-radius: 14px; padding: 18px 20px; margin: 12px 0;
+                background: var(--surface); border: 1px solid var(--line-soft);
+                border-left: 3px solid var(--warn);
+                border-radius: var(--radius); padding: 18px 20px; margin: 12px 0;
             }
-            .robin-empty h3 { margin: 0 0 8px 0; font-size: 18px; }
-            .robin-empty p, .robin-empty li { color: #aeb8c6; font-size: 14px; }
-            /* Error header card. */
+            .robin-empty h3 { margin: 0 0 8px 0; font-size: 17px; }
+            .robin-empty p, .robin-empty li { color: var(--muted); font-size: 14px; line-height: 1.55; }
             .robin-error-head {
-                background: #1a1216; border: 1px solid #3a2226; border-left: 4px solid #ff5a5a;
-                border-radius: 14px; padding: 14px 18px; margin: 12px 0 4px 0;
+                background: var(--surface); border: 1px solid var(--line-soft);
+                border-left: 3px solid var(--accent);
+                border-radius: var(--radius); padding: 14px 18px; margin: 12px 0 4px 0;
             }
-            .robin-error-head h3 { margin: 0; font-size: 17px; color: #ffd9d9; }
-            /* Findings header + download button. */
+            .robin-error-head h3 { margin: 0; font-size: 16px; color: var(--text); }
+
+            /* Findings header + download button: flat accent, no gradient. */
             .robin-findings-head {
                 display: flex; align-items: baseline; gap: 10px; margin: 6px 0 2px 0;
             }
             .robin-download a {
-                display: inline-block; background: linear-gradient(135deg, #ff5a5a, #e04a7a);
+                display: inline-block; background: var(--accent);
                 color: #fff !important; font-weight: 700; text-decoration: none;
-                border-radius: 10px; padding: 8px 16px; margin: 10px 0 4px 0;
+                border-radius: var(--radius-sm); padding: 9px 16px; margin: 10px 0 4px 0;
+                transition: filter var(--speed) var(--ease), transform var(--speed) var(--ease);
             }
-            /* Stat tiles: accent bar on top. */
-            .robin-stat { border-top: 3px solid #ff5a5a; border-radius: 12px; }
+            .robin-download a:hover { filter: brightness(1.08); }
+            .robin-download a:active { transform: scale(0.98); }
             .robin-info-banner {
-                background: #10161f; border: 1px solid #232d3d; border-radius: 12px;
-                padding: 10px 14px; margin: 8px 0; color: #aeb8c6; font-size: 14px;
+                background: var(--surface); border: 1px solid var(--line-soft);
+                border-radius: var(--radius); padding: 10px 14px; margin: 8px 0;
+                color: var(--muted); font-size: 14px;
             }
     </style>""",
     unsafe_allow_html=True,
@@ -358,7 +493,7 @@ if not model_options:
     # otherwise be blank.
     if _configured:
         st.error(
-            "⛔ **Could not load models for: {}.**\n\n"
+            "**Could not load models for: {}.**\n\n"
             "Check the provider's availability and model access for this key, "
             "then refresh the model list. "
             "See TROUBLESHOOTING.md.".format(", ".join(_configured))
@@ -366,7 +501,7 @@ if not model_options:
     elif Path(__file__).with_name(".env").is_dir():
         # Docker mounts a .env that does not exist yet as an empty folder.
         st.error(
-            "⛔ **`.env` is a folder, not a file, so no API keys were loaded.**\n\n"
+            "**`.env` is a folder, not a file, so no API keys were loaded.**\n\n"
             "Docker creates an empty folder when the `.env` you mount does not "
             "exist yet. Stop Robin, delete that folder, create a `.env` file with "
             "your API key in it (see `.env.example`), and start Robin again.\n\n"
@@ -374,7 +509,7 @@ if not model_options:
         )
     else:
         st.error(
-            "⛔ **No LLM models available.**\n\n"
+            "**No LLM models available.**\n\n"
             "No API keys or local providers are configured. "
             "Set at least one in your `.env` file and restart Robin.\n\n"
             "See TROUBLESHOOTING.md."
@@ -391,7 +526,7 @@ model = st.sidebar.selectbox(
 if any(model_display_names.get(name, "").startswith("[ollama]") for name in model_options):
     st.sidebar.caption("Locally detected Ollama models are automatically added to this list.")
 
-with st.sidebar.expander("🔌 Custom API Provider"):
+with st.sidebar.expander("Custom API Provider"):
     st.text_input(
         "Base URL",
         key="custom_api_url",
@@ -453,13 +588,13 @@ _providers = [
 ]
 for name, value, is_cloud in _providers:
     if _env_is_set(value):
-        st.sidebar.markdown(f"<div class='robin-provider ok'>✅ <b>{name}</b> — configured</div>", unsafe_allow_html=True)
+        st.sidebar.markdown(f"<div class='robin-provider ok'><span class='robin-dot ok'></span><span><b>{name}</b> — configured</span></div>", unsafe_allow_html=True)
     elif is_cloud:
-        st.sidebar.markdown(f"<div class='robin-provider warn'>⚠️ <b>{name}</b> — API key not set</div>", unsafe_allow_html=True)
+        st.sidebar.markdown(f"<div class='robin-provider warn'><span class='robin-dot warn'></span><span><b>{name}</b> — API key not set</span></div>", unsafe_allow_html=True)
     else:
-        st.sidebar.markdown(f"<div class='robin-provider info'>🔵 <b>{name}</b> — not configured <i>(optional)</i></div>", unsafe_allow_html=True)
+        st.sidebar.markdown(f"<div class='robin-provider info'><span class='robin-dot info'></span><span><b>{name}</b> — not configured <i>(optional)</i></span></div>", unsafe_allow_html=True)
 
-with st.sidebar.expander("⚙️ Prompt Settings"):
+with st.sidebar.expander("Prompt Settings"):
     # Labels come from the preset catalog, so the sidebar and the MCP tools name
     # the four domains identically.
     preset_options = {label: key for key, (label, _) in PRESETS.items()}
@@ -495,65 +630,65 @@ with st.sidebar.expander("⚙️ Prompt Settings"):
 st.sidebar.divider()
 st.sidebar.subheader("Health Checks")
 
-if st.sidebar.button("🔌 Check LLM Connection", use_container_width=True):
+if st.sidebar.button("Check LLM Connection", use_container_width=True):
     with st.sidebar:
         with st.spinner(f"Testing {model}..."):
             result = check_llm_health(model, _robin_cfg)
         if result["status"] == "up":
             st.sidebar.success(
-                f"✅ **{result['provider']}** — Connected ({result['latency_ms']}ms)"
+                f"**{result['provider']}** — Connected ({result['latency_ms']}ms)"
             )
         else:
             st.sidebar.error(
-                f"❌ **{result['provider']}** — Failed\n\n{result['error']}"
+                f"**{result['provider']}** — Failed\n\n{result['error']}"
             )
 
-if st.sidebar.button("🔍 Check Search Engines", use_container_width=True):
+if st.sidebar.button("Check Search Engines", use_container_width=True):
     with st.sidebar:
         with st.spinner("Checking Tor proxy..."):
             tor_result = check_tor_proxy()
         if tor_result["status"] == "down":
             st.sidebar.error(
-                f"❌ **Tor Proxy** — Not reachable\n\n{tor_result['error']}\n\n"
+                f"**Tor Proxy** — Not reachable\n\n{tor_result['error']}\n\n"
                 "Ensure Tor is running: `sudo systemctl start tor`"
             )
         elif tor_result["status"] != "up":
             st.sidebar.warning(
-                f"⏳ **Tor Proxy** — Still starting\n\n{tor_result['error']}\n\n"
+                f"**Tor Proxy** — Still starting\n\n{tor_result['error']}\n\n"
                 "The engines cannot be reached until Tor has bootstrapped."
             )
         else:
             st.sidebar.success(
-                f"✅ **Tor Proxy** — Connected ({tor_result['latency_ms']}ms)"
+                f"**Tor Proxy** — Connected ({tor_result['latency_ms']}ms)"
             )
             with st.spinner("Pinging 16 search engines via Tor..."):
                 engine_results = check_search_engines()
             up_count = sum(1 for r in engine_results if r["status"] == "up")
             total = len(engine_results)
             if up_count == total:
-                st.sidebar.success(f"✅ **All {total} engines reachable**")
+                st.sidebar.success(f"All {total} engines reachable")
             elif up_count > 0:
-                st.sidebar.warning(f"⚠️ **{up_count}/{total} engines reachable**")
+                st.sidebar.warning(f"**{up_count}/{total} engines reachable**")
             else:
-                st.sidebar.error(f"❌ **0/{total} engines reachable**")
+                st.sidebar.error(f"**0/{total} engines reachable**")
 
             for r in engine_results:
                 if r["status"] == "up":
                     st.sidebar.markdown(
-                        f"<div class='robin-engine'>🟢 <b>{r['name']}</b> — {r['latency_ms']}ms</div>",
+                        f"<div class='robin-engine'><span class='robin-dot ok'></span><span><b>{r['name']}</b> — {r['latency_ms']}ms</span></div>",
                         unsafe_allow_html=True,
                     )
                 else:
                     st.sidebar.markdown(
-                        f"<div class='robin-engine'>🔴 <b>{r['name']}</b> — {r['error']}</div>",
+                        f"<div class='robin-engine'><span class='robin-dot bad'></span><span><b>{r['name']}</b> — {r['error']}</span></div>",
                         unsafe_allow_html=True,
                     )
 
 st.sidebar.divider()
-st.sidebar.subheader("📂 Past Investigations")
+st.sidebar.subheader("Past Investigations")
 saved_investigations = load_investigations()
 if saved_investigations:
-    st.sidebar.caption(f"📂 {len(saved_investigations)} saved investigation(s) — pick one to reload it with its chat and pivots.")
+    st.sidebar.caption(f"{len(saved_investigations)} saved investigation(s) — pick one to reload it with its chat and pivots.")
     inv_labels = [
         f"{inv['_filename'].replace('investigation_','').replace('.json','')} — {inv['query'][:40]}"
         for inv in saved_investigations
@@ -563,7 +698,7 @@ if saved_investigations:
     )
     if selected_inv_label != "(none)":
         selected_inv_idx = inv_labels.index(selected_inv_label)
-        if st.sidebar.button("📂 Load", use_container_width=True, key="load_inv_btn"):
+        if st.sidebar.button("Load", use_container_width=True, key="load_inv_btn"):
             _saved = saved_investigations[selected_inv_idx]
             # Some saved files carry only the display label, not the preset key,
             # so the label is mapped back to its key for follow-ups.
@@ -663,7 +798,7 @@ def _render_source_cards(sources) -> None:
 
 def _render_investigation_body(inv):
     """Render Notes / Sources / Findings / Download for a stored investigation."""
-    with st.expander("📋 Notes", expanded=False):
+    with st.expander("Notes", expanded=False):
         st.markdown(f"**Refined Query:** `{inv.get('refined', '')}`")
         st.markdown(
             f"**Model:** `{inv.get('model', '')}` &nbsp;&nbsp; "
@@ -674,9 +809,9 @@ def _render_investigation_body(inv):
             _counts += f" &nbsp;&nbsp; **Scraped:** {len(inv['scraped'])}"
         st.markdown(_counts)
     sources = inv.get("sources", [])
-    with st.expander(f"🔗 Sources ({len(sources)} results)", expanded=False):
+    with st.expander(f"Sources ({len(sources)} results)", expanded=False):
         _render_source_cards(sources)
-    st.markdown("<div class='robin-findings-head'><h2>🔎 Findings</h2></div>", unsafe_allow_html=True)
+    st.markdown("<div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
     summary = inv.get("summary", "") or ""
     with st.container(border=True):
         st.markdown(summary)
@@ -684,7 +819,7 @@ def _render_investigation_body(inv):
         now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         b64 = base64.b64encode(summary.encode()).decode()
         href = (
-            f'<div class="robin-download">📥 <a href="data:file/markdown;base64,{b64}" '
+            f'<div class="robin-download"><a href="data:file/markdown;base64,{b64}" '
             f'download="summary_{now}.md">Download report</a></div>'
         )
         st.markdown(href, unsafe_allow_html=True)
@@ -705,7 +840,7 @@ def _followup_history_messages(chat_history, max_turns=5):
 def _render_chat_panel(inv):
     """Suggested pivots, chat history, clear control, and the follow-up input."""
     st.divider()
-    st.markdown("<div class='robin-findings-head'><h2>💬 Follow-up Chat</h2></div>", unsafe_allow_html=True)
+    st.markdown("<div class='robin-findings-head'><h2>Follow-up Chat</h2></div>", unsafe_allow_html=True)
     st.markdown(
         "<p class='robin-note'>Ask anything about this investigation — answers come "
         "only from the sources and summary above, never from a fresh search.</p>",
@@ -718,7 +853,7 @@ def _render_chat_panel(inv):
         st.caption("Suggested pivots — click to run as a new investigation:")
         pivot_cols = st.columns(len(pivots))
         for i, (col, pq) in enumerate(zip(pivot_cols, pivots)):
-            if col.button(f"🔎 {pq}", key=f"pivot_{i}", use_container_width=True):
+            if col.button(pq, key=f"pivot_{i}", use_container_width=True):
                 st.session_state["pivot_query"] = pq
                 st.rerun()
 
@@ -727,7 +862,7 @@ def _render_chat_panel(inv):
             st.markdown(turn.get("content", ""))
 
     if st.session_state.get("chat_history"):
-        if st.button("🧹 Clear chat", key="clear_chat"):
+        if st.button("Clear chat", key="clear_chat"):
             st.session_state["chat_history"] = []
             st.rerun()
 
@@ -772,7 +907,7 @@ def _render_chat_panel(inv):
                     acc["text"] = answer
                     answer_slot.markdown(answer)
             except Exception as e:
-                acc["text"] = f"⚠️ Failed to answer follow-up: {e}"
+                acc["text"] = f"Failed to answer follow-up: {e}"
                 answer_slot.markdown(acc["text"])
 
         st.session_state.setdefault("chat_history", [])
@@ -781,14 +916,14 @@ def _render_chat_panel(inv):
 
 
 _STAGE_LABELS = {
-    "load_llm": "🔄 Loading LLM...",
-    "refine": "🔄 Refining query...",
-    "search": "🔍 Searching dark web...",
-    "filter": "🗂️ Filtering results...",
-    "scrape": "📜 Scraping content...",
-    "summarize": "✍️ Generating summary...",
-    "pivots": "💡 Suggesting pivots...",
-    "save": "💾 Saving investigation...",
+    "load_llm": "Loading LLM...",
+    "refine": "Refining query...",
+    "search": "Searching dark web...",
+    "filter": "Filtering results...",
+    "scrape": "Scraping content...",
+    "summarize": "Generating summary...",
+    "pivots": "Suggesting pivots...",
+    "save": "Saving investigation...",
 }
 
 
@@ -841,8 +976,7 @@ def _render_stage_tracker(slot, current: str) -> None:
     _chips = []
     for _i, _key in enumerate(_order):
         _cls = "done" if _i < _pos else ("now" if _i == _pos else "")
-        _mark = "✓ " if _i < _pos else ("▶ " if _i == _pos else "")
-        _chips.append(f"<span class='robin-stage {_cls}'>{_mark}{_STAGE_NAMES.get(_key, _key)}</span>")
+        _chips.append(f"<span class='robin-stage {_cls}'><span class='dot'></span>{_STAGE_NAMES.get(_key, _key)}</span>")
     slot.markdown("<div class='robin-stages'>" + "".join(_chips) + "</div>", unsafe_allow_html=True)
 
 
@@ -852,8 +986,8 @@ class _StatTiles:
     _ORDER = tuple(_STAGE_LABELS)
     _TILES = (
         ("Refined Query", "refine", lambda inv: inv.refined),
-        ("Search Results", "search", lambda inv: len(inv.results)),
-        ("Filtered Results", "filter", lambda inv: len(inv.filtered)),
+        ("Search Results", "search", lambda inv: f"{len(inv.results)} results"),
+        ("Filtered Results", "filter", lambda inv: f"{len(inv.filtered)} kept"),
     )
 
     def __init__(self, slots):
@@ -888,7 +1022,7 @@ if not st.session_state.get("active_investigation"):
     _w1, _w2, _w3 = st.columns(3)
     with _w1:
         st.markdown(
-            "<div class='robin-step'><span class='num'>1</span>"
+            "<div class='robin-step'><span class='num'>01</span>"
             "<h3>Ask a question</h3>"
             "<p>Type what you are looking for. Robin refines it into a search "
             "query on its own.</p></div>",
@@ -896,7 +1030,7 @@ if not st.session_state.get("active_investigation"):
         )
     with _w2:
         st.markdown(
-            "<div class='robin-step'><span class='num'>2</span>"
+            "<div class='robin-step'><span class='num'>02</span>"
             "<h3>Search over Tor</h3>"
             "<p>Dark-web search engines are queried through Tor, and the pages "
             "are scraped and filtered.</p></div>",
@@ -904,7 +1038,7 @@ if not st.session_state.get("active_investigation"):
         )
     with _w3:
         st.markdown(
-            "<div class='robin-step'><span class='num'>3</span>"
+            "<div class='robin-step'><span class='num'>03</span>"
             "<h3>Read the summary</h3>"
             "<p>The AI writes a findings report with sources, pivots and a "
             "follow-up chat — then saves it.</p></div>",
@@ -946,7 +1080,7 @@ if _do_run:
         # The findings panel opens as the summary starts.
         if stage == "summarize" and _summary_view["slot"] is None:
             with findings_placeholder.container(border=True):
-                st.markdown("<div class='robin-findings-head'><h2>🔎 Findings</h2></div>", unsafe_allow_html=True)
+                st.markdown("<div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
                 _summary_view["slot"] = st.empty()
         _tiles.stage_started(stage, inv)
         _render_stage_tracker(stages_placeholder, stage)
@@ -1025,7 +1159,7 @@ if _do_run:
         )
 
     with notes_placeholder.container():
-        with st.expander("📋 Notes", expanded=False):
+        with st.expander("Notes", expanded=False):
             st.markdown(f"**Refined Query:** `{investigation.refined}`")
             st.markdown(f"**Model:** `{model}` &nbsp;&nbsp; **Domain:** {selected_preset_label}")
             st.markdown(
@@ -1035,27 +1169,27 @@ if _do_run:
             )
 
     with sources_placeholder.container():
-        with st.expander(f"🔗 Sources ({len(investigation.filtered)} results)", expanded=False):
+        with st.expander(f"Sources ({len(investigation.filtered)} results)", expanded=False):
             _render_source_cards(investigation.filtered)
 
     with findings_placeholder.container(border=True):
-        st.markdown("<div class='robin-findings-head'><h2>🔎 Findings</h2></div>", unsafe_allow_html=True)
+        st.markdown("<div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
         st.markdown(investigation.summary)
         now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         fname = f"summary_{now}.md"
         b64 = base64.b64encode(investigation.summary.encode()).decode()
-        href = f'<div class="robin-download">📥 <a href="data:file/markdown;base64,{b64}" download="{fname}">Download report</a></div>'
+        href = f'<div class="robin-download"><a href="data:file/markdown;base64,{b64}" download="{fname}">Download report</a></div>'
         st.markdown(href, unsafe_allow_html=True)
 
     if investigation.saved_as:
         status_slot.success(
-            f"✔️ Pipeline completed successfully! Investigation saved as `{investigation.saved_as}`"
+            f"Pipeline completed successfully! Investigation saved as `{investigation.saved_as}`"
         )
     else:
         # The report is on the page and downloadable; only the copy on disk is
         # missing, and that is a mount permission problem with a known fix.
         status_slot.warning(
-            "✔️ Pipeline completed, but the investigation could not be saved to disk.\n\n"
+            "Pipeline completed, but the investigation could not be saved to disk.\n\n"
             'See "Saved investigations fail with permission denied on Linux" in '
             "TROUBLESHOOTING.md."
         )
@@ -1088,7 +1222,7 @@ elif st.session_state.get("active_investigation"):
     _inv = st.session_state["active_investigation"]
     _ts = _inv.get("timestamp")
     st.markdown(
-        "<div class='robin-info-banner'>📂 <b>{}</b>{}</div>".format(
+        "<div class='robin-info-banner'><b>{}</b>{}</div>".format(
             _inv.get("query", ""), f" &nbsp;·&nbsp; {_ts[:16]}" if _ts else ""
         ),
         unsafe_allow_html=True,
