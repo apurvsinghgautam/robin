@@ -3,6 +3,7 @@ import base64
 import html
 import re
 import streamlit as st
+import streamlit.components.v1 as components
 import model_registry
 from contextlib import ExitStack
 from dataclasses import replace
@@ -191,6 +192,11 @@ def _load_saved_investigation(saved, preset_options):
     st.session_state["pivot_suggestions"] = list(saved.get("pivots") or [])
     st.session_state["active_inv_filename"] = saved.get("_filename", "")
     save_last_open(saved.get("_filename", ""))
+    # A case just opened (sidebar Load, recent Load, or auto-restore
+    # on a fresh page load): the case view must land at the top, not
+    # scrolled down to the chat input. The slim-bar block below
+    # renders the one-shot scroll-to-top helper and clears the flag.
+    st.session_state["just_opened_case"] = True
 
 
 def _persist_chat():
@@ -1133,6 +1139,8 @@ if not st.session_state.get("active_investigation"):
 # While a case is open the report owns the screen: the hero shrinks to a
 # slim bar. The full pitch only shows on the empty state.
 if st.session_state.get("active_investigation"):
+    if st.session_state.pop("just_opened_case", False):
+        _render_scroll_to_top_once()
     _slim_left, _slim_right = st.columns([5, 2])
     with _slim_left:
         st.markdown(
@@ -1322,6 +1330,7 @@ def _clean_summary_for_display(summary: str) -> str:
             continue
         if heading.startswith("next steps") and _CONTACT_VENDOR_RE.search(line):
             continue
+        out.append(line)
     _cleaned = "\n".join(out).strip()
     if not any(
         _l.startswith("## ") and _l[3:].strip().lower() == "assessment"
@@ -1425,6 +1434,27 @@ def _render_source_cards(sources) -> None:
             ),
             unsafe_allow_html=True,
         )
+
+
+def _render_scroll_to_top_once() -> None:
+    """One-shot scroll-to-top for a freshly opened case.
+
+    Streamlit scrolls <main data-testid="stAppScrollToBottomContainer">
+    to the bottom whenever a chat input is on the page, so a fresh load
+    (or a Load click) with a case open lands scrolled down at the chat
+    input, with the case header and Close case button off-screen above.
+    A tiny same-origin component script resets the scroll a few times
+    shortly after mount, once Streamlit's own scroll has fired. It
+    renders only on the run that opens the case, so later reruns
+    (follow-up chat, expanders) are untouched.
+    """
+    components.html(
+        "<script>(function(){var d=window.parent.document;"
+        "function toTop(){var m=d.querySelector('main[data-testid=\"stAppScrollToBottomContainer\"]');"
+        "if(m){m.scrollTop=0;}window.parent.scrollTo(0,0);}"
+        "toTop();[100,300,600,1000].forEach(function(t){setTimeout(toTop,t);});})();</script>",
+        height=0,
+    )
 
 
 def _render_investigation_body(inv):
