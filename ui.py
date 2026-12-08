@@ -6,6 +6,7 @@ from contextlib import ExitStack
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlparse
 from scrape import scrape_multiple
 from search import engines_unreachable, get_search_results_detailed
 from llm_utils import (
@@ -64,12 +65,12 @@ def _render_pipeline_error(stage: str, err: Exception) -> None:
     else:
         hints = ["- Check the provider error above. Retry or choose another model if the provider is unavailable."]
 
+    st.markdown(
+        "<div class='robin-error-head'><h3>Something went wrong while {}</h3></div>".format(stage),
+        unsafe_allow_html=True,
+    )
     st.error(
-        "❌ Failed to {}.\n\nError: {}\n\n{}".format(
-            stage,
-            message,
-            "\n".join(hints),
-        )
+        "Error: {}\n\n{}".format(message, "\n".join(hints))
     )
     st.stop()
 
@@ -80,7 +81,11 @@ def _render_no_results(headline: str, hints: list) -> None:
     An empty result is a real answer, so no report is built from whatever
     links happen to be left.
     """
-    st.warning("🔍 {}\n\n{}".format(headline, "\n".join(hints)))
+    _hint_items = "".join(f"<li>{h.lstrip('- ').strip()}</li>" for h in hints)
+    st.markdown(
+        "<div class='robin-empty'><h3>🔍 {}</h3><ul>{}</ul></div>".format(headline, _hint_items),
+        unsafe_allow_html=True,
+    )
     st.stop()
 
 
@@ -180,6 +185,126 @@ st.markdown(
             div[data-testid="stFormSubmitButton"] button,
             div[data-testid="stButton"] button[kind="primary"] { border-radius: 10px; }
             section[data-testid="stSidebar"] h2 { font-size: 17px; }
+
+            /* ---- Whole-app polish (all screens, not just the landing) ---- */
+            .block-container { padding-top: 1.2rem; }
+            h1, h2, h3 { letter-spacing: -0.01em; }
+            a { color: #ff7a7a; }
+            /* Sidebar: brand + sections. */
+            section[data-testid="stSidebar"] { background: #0d1219; }
+            section[data-testid="stSidebar"] h2 {
+                font-size: 15px; text-transform: uppercase; letter-spacing: 0.09em;
+                color: #ff8a8a; margin-top: 1.1rem;
+            }
+            section[data-testid="stSidebar"] h3 { font-size: 15px; color: #e8ecf1; }
+            section[data-testid="stSidebar"] .stSelectbox label,
+            section[data-testid="stSidebar"] .stSlider label { color: #aeb8c6; font-weight: 600; }
+            section[data-testid="stSidebar"] [data-testid="stExpander"] {
+                background: #121924; border: 1px solid #232d3d; border-radius: 12px;
+            }
+            /* Buttons everywhere: rounded, clear primary. */
+            div[data-testid="stButton"] button {
+                border-radius: 10px; border: 1px solid #2a3342;
+                background: #171e29; color: #e8ecf1; font-weight: 600;
+            }
+            div[data-testid="stButton"] button:hover { border-color: #ff5a5a; color: #ffd9d9; }
+            div[data-testid="stButton"] button[kind="primary"] {
+                background: linear-gradient(135deg, #ff5a5a, #e04a7a);
+                border: none; color: #fff;
+            }
+            div[data-testid="stFormSubmitButton"] button {
+                background: linear-gradient(135deg, #ff5a5a, #e04a7a);
+                border: none; color: #fff; font-weight: 700;
+            }
+            /* Sliders / selects / text areas. */
+            div[data-testid="stSlider"] [data-baseweb="slider"] { padding-top: 2px; }
+            div[data-testid="stSelectbox"] > div > div, div[data-testid="stTextInput"] input,
+            div[data-testid="stTextArea"] textarea {
+                background: #121924; border: 1px solid #2a3342; border-radius: 10px;
+            }
+            div[data-testid="stTextInput"] input:focus, div[data-testid="stTextArea"] textarea:focus {
+                border-color: #ff5a5a;
+            }
+            /* Expanders as cards. */
+            [data-testid="stExpander"] {
+                background: #10161f; border: 1px solid #232d3d; border-radius: 14px;
+            }
+            [data-testid="stExpander"] summary { font-weight: 700; }
+            /* Alerts: soft cards instead of flat banners. */
+            [data-testid="stAlert"] { border-radius: 14px; border: 1px solid #2a3342; }
+            [data-testid="stAlertSuccess"] { border-left: 4px solid #2dd4a0; }
+            [data-testid="stAlertError"] { border-left: 4px solid #ff5a5a; }
+            [data-testid="stAlertWarning"] { border-left: 4px solid #f5b942; }
+            [data-testid="stAlertInfo"] { border-left: 4px solid #6ea8fe; }
+            /* Spinners / status. */
+            .stSpinner > div { color: #ffd9d9; }
+            /* Chat bubbles. */
+            [data-testid="stChatMessage"] {
+                background: #121924; border: 1px solid #232d3d;
+                border-radius: 14px; padding: 6px 10px; margin-bottom: 10px;
+            }
+            [data-testid="stChatMessage"] [data-testid="stChatMessageAvatarUser"] svg { color: #ff8a8a; }
+            [data-testid="stChatInput"] { border-radius: 12px; }
+            /* Source cards. */
+            .robin-source {
+                background: #121924; border: 1px solid #232d3d; border-radius: 12px;
+                padding: 12px 14px; margin: 8px 0;
+            }
+            .robin-source:hover { border-color: #ff5a5a; }
+            .robin-source .num {
+                display: inline-block; font-weight: 800; color: #ff5a5a;
+                background: rgba(255, 90, 90, 0.12); border-radius: 8px;
+                padding: 1px 8px; margin-right: 8px; font-size: 13px;
+            }
+            .robin-source a { font-weight: 700; color: #e8ecf1; text-decoration: none; }
+            .robin-source a:hover { color: #ff8a8a; text-decoration: underline; }
+            .robin-source .domain { color: #8b96a5; font-size: 12px; margin-top: 2px; }
+            /* Pipeline stage tracker. */
+            .robin-stages { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px 0; }
+            .robin-stage {
+                font-size: 12px; font-weight: 600; color: #8b96a5;
+                border: 1px solid #232d3d; border-radius: 999px; padding: 4px 10px;
+                background: #10161f;
+            }
+            .robin-stage.done { color: #c9f2e4; border-color: rgba(45, 212, 160, 0.4); background: rgba(45, 212, 160, 0.08); }
+            .robin-stage.now { color: #fff; border-color: #ff5a5a; background: rgba(255, 90, 90, 0.18); }
+            /* Provider / engine status rows. */
+            .robin-provider {
+                border: 1px solid #232d3d; border-radius: 10px; padding: 7px 10px;
+                margin: 4px 0; font-size: 13px; background: #10161f;
+            }
+            .robin-provider.ok { border-left: 3px solid #2dd4a0; }
+            .robin-provider.warn { border-left: 3px solid #f5b942; }
+            .robin-provider.info { border-left: 3px solid #6ea8fe; }
+            .robin-engine { color: #aeb8c6; font-size: 13px; padding: 2px 0 2px 8px; }
+            /* Empty / no-result card. */
+            .robin-empty {
+                background: #121924; border: 1px solid #2a3342; border-left: 4px solid #f5b942;
+                border-radius: 14px; padding: 18px 20px; margin: 12px 0;
+            }
+            .robin-empty h3 { margin: 0 0 8px 0; font-size: 18px; }
+            .robin-empty p, .robin-empty li { color: #aeb8c6; font-size: 14px; }
+            /* Error header card. */
+            .robin-error-head {
+                background: #1a1216; border: 1px solid #3a2226; border-left: 4px solid #ff5a5a;
+                border-radius: 14px; padding: 14px 18px; margin: 12px 0 4px 0;
+            }
+            .robin-error-head h3 { margin: 0; font-size: 17px; color: #ffd9d9; }
+            /* Findings header + download button. */
+            .robin-findings-head {
+                display: flex; align-items: baseline; gap: 10px; margin: 6px 0 2px 0;
+            }
+            .robin-download a {
+                display: inline-block; background: linear-gradient(135deg, #ff5a5a, #e04a7a);
+                color: #fff !important; font-weight: 700; text-decoration: none;
+                border-radius: 10px; padding: 8px 16px; margin: 10px 0 4px 0;
+            }
+            /* Stat tiles: accent bar on top. */
+            .robin-stat { border-top: 3px solid #ff5a5a; border-radius: 12px; }
+            .robin-info-banner {
+                background: #10161f; border: 1px solid #232d3d; border-radius: 12px;
+                padding: 10px 14px; margin: 8px 0; color: #aeb8c6; font-size: 14px;
+            }
     </style>""",
     unsafe_allow_html=True,
 )
@@ -328,11 +453,11 @@ _providers = [
 ]
 for name, value, is_cloud in _providers:
     if _env_is_set(value):
-        st.sidebar.markdown(f"&ensp;✅ **{name}** — configured")
+        st.sidebar.markdown(f"<div class='robin-provider ok'>✅ <b>{name}</b> — configured</div>", unsafe_allow_html=True)
     elif is_cloud:
-        st.sidebar.markdown(f"&ensp;⚠️ **{name}** — API key not set")
+        st.sidebar.markdown(f"<div class='robin-provider warn'>⚠️ <b>{name}</b> — API key not set</div>", unsafe_allow_html=True)
     else:
-        st.sidebar.markdown(f"&ensp;🔵 **{name}** — not configured *(optional)*")
+        st.sidebar.markdown(f"<div class='robin-provider info'>🔵 <b>{name}</b> — not configured <i>(optional)</i></div>", unsafe_allow_html=True)
 
 with st.sidebar.expander("⚙️ Prompt Settings"):
     # Labels come from the preset catalog, so the sidebar and the MCP tools name
@@ -415,17 +540,20 @@ if st.sidebar.button("🔍 Check Search Engines", use_container_width=True):
             for r in engine_results:
                 if r["status"] == "up":
                     st.sidebar.markdown(
-                        f"&ensp;🟢 **{r['name']}** — {r['latency_ms']}ms"
+                        f"<div class='robin-engine'>🟢 <b>{r['name']}</b> — {r['latency_ms']}ms</div>",
+                        unsafe_allow_html=True,
                     )
                 else:
                     st.sidebar.markdown(
-                        f"&ensp;🔴 **{r['name']}** — {r['error']}"
+                        f"<div class='robin-engine'>🔴 <b>{r['name']}</b> — {r['error']}</div>",
+                        unsafe_allow_html=True,
                     )
 
 st.sidebar.divider()
 st.sidebar.subheader("📂 Past Investigations")
 saved_investigations = load_investigations()
 if saved_investigations:
+    st.sidebar.caption(f"📂 {len(saved_investigations)} saved investigation(s) — pick one to reload it with its chat and pivots.")
     inv_labels = [
         f"{inv['_filename'].replace('investigation_','').replace('.json','')} — {inv['query'][:40]}"
         for inv in saved_investigations
@@ -504,11 +632,33 @@ with st.form("search_form", clear_on_submit=True):
     run_button = col_button.form_submit_button("Run", type="primary")
 
 status_slot = st.empty()
+stages_placeholder = st.empty()
 _stat_cols = st.columns(3)
 p1, p2, p3 = [col.empty() for col in _stat_cols]
 notes_placeholder = st.empty()
 sources_placeholder = st.empty()
 findings_placeholder = st.empty()
+
+
+def _source_domain(link: str) -> str:
+    try:
+        return urlparse(link).netloc or link
+    except Exception:
+        return link
+
+
+def _render_source_cards(sources) -> None:
+    """Each source as its own card: number badge, title link, domain."""
+    for i, item in enumerate(sources, 1):
+        _title = item.get("title", "Untitled") or "Untitled"
+        _link = item.get("link", "") or ""
+        _domain = _source_domain(_link)
+        st.markdown(
+            "<div class='robin-source'><span class='num'>{}</span>"
+            "<a href='{}' target='_blank'>{}</a>"
+            "<div class='domain'>{}</div></div>".format(i, _link, _title, _domain),
+            unsafe_allow_html=True,
+        )
 
 
 def _render_investigation_body(inv):
@@ -525,17 +675,17 @@ def _render_investigation_body(inv):
         st.markdown(_counts)
     sources = inv.get("sources", [])
     with st.expander(f"🔗 Sources ({len(sources)} results)", expanded=False):
-        for i, item in enumerate(sources, 1):
-            st.markdown(f"{i}. [{item.get('title', 'Untitled')}]({item.get('link', '')})")
-    st.subheader(":red[🔎 Findings]", anchor=None, divider="gray")
+        _render_source_cards(sources)
+    st.markdown("<div class='robin-findings-head'><h2>🔎 Findings</h2></div>", unsafe_allow_html=True)
     summary = inv.get("summary", "") or ""
-    st.markdown(summary)
+    with st.container(border=True):
+        st.markdown(summary)
     if summary:
         now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         b64 = base64.b64encode(summary.encode()).decode()
         href = (
-            f'<div class="aStyle">📥 <a href="data:file/markdown;base64,{b64}" '
-            f'download="summary_{now}.md">Download</a></div>'
+            f'<div class="robin-download">📥 <a href="data:file/markdown;base64,{b64}" '
+            f'download="summary_{now}.md">Download report</a></div>'
         )
         st.markdown(href, unsafe_allow_html=True)
 
@@ -555,7 +705,12 @@ def _followup_history_messages(chat_history, max_turns=5):
 def _render_chat_panel(inv):
     """Suggested pivots, chat history, clear control, and the follow-up input."""
     st.divider()
-    st.subheader(":red[💬 Follow-up Chat]", anchor=None, divider="gray")
+    st.markdown("<div class='robin-findings-head'><h2>💬 Follow-up Chat</h2></div>", unsafe_allow_html=True)
+    st.markdown(
+        "<p class='robin-note'>Ask anything about this investigation — answers come "
+        "only from the sources and summary above, never from a fresh search.</p>",
+        unsafe_allow_html=True,
+    )
 
     # One click on a suggested pivot runs it as a new investigation.
     pivots = st.session_state.get("pivot_suggestions", [])
@@ -665,11 +820,30 @@ class _StageIndicator:
 
 def _render_stat(slot, title, value) -> None:
     slot.container(border=True).markdown(
-        "<div class='colHeight'>"
+        "<div class='robin-stat colHeight'>"
         f"<p class='robin-stat-label'>{title}</p>"
         f"<p class='robin-stat-num'>{value}</p></div>",
         unsafe_allow_html=True,
     )
+
+
+_STAGE_NAMES = {
+    "load_llm": "Load LLM", "refine": "Refine", "search": "Search Tor",
+    "filter": "Filter", "scrape": "Scrape", "summarize": "Summarize",
+    "pivots": "Pivots", "save": "Save",
+}
+
+
+def _render_stage_tracker(slot, current: str) -> None:
+    """Pipeline progress as chips: done / now / waiting, updated per stage."""
+    _order = list(_STAGE_LABELS)
+    _pos = _order.index(current) if current in _order else -1
+    _chips = []
+    for _i, _key in enumerate(_order):
+        _cls = "done" if _i < _pos else ("now" if _i == _pos else "")
+        _mark = "✓ " if _i < _pos else ("▶ " if _i == _pos else "")
+        _chips.append(f"<span class='robin-stage {_cls}'>{_mark}{_STAGE_NAMES.get(_key, _key)}</span>")
+    slot.markdown("<div class='robin-stages'>" + "".join(_chips) + "</div>", unsafe_allow_html=True)
 
 
 class _StatTiles:
@@ -771,10 +945,11 @@ if _do_run:
     def _on_stage(stage: str, inv) -> None:
         # The findings panel opens as the summary starts.
         if stage == "summarize" and _summary_view["slot"] is None:
-            with findings_placeholder.container():
-                st.subheader(":red[🔎 Findings]", anchor=None, divider="gray")
+            with findings_placeholder.container(border=True):
+                st.markdown("<div class='robin-findings-head'><h2>🔎 Findings</h2></div>", unsafe_allow_html=True)
                 _summary_view["slot"] = st.empty()
         _tiles.stage_started(stage, inv)
+        _render_stage_tracker(stages_placeholder, stage)
         _indicator.show(_STAGE_LABELS.get(stage, ""))
 
     def _on_token(chunk: str) -> None:
@@ -861,18 +1036,15 @@ if _do_run:
 
     with sources_placeholder.container():
         with st.expander(f"🔗 Sources ({len(investigation.filtered)} results)", expanded=False):
-            for i, item in enumerate(investigation.filtered, 1):
-                title = item.get("title", "Untitled")
-                link = item.get("link", "")
-                st.markdown(f"{i}. [{title}]({link})")
+            _render_source_cards(investigation.filtered)
 
-    with findings_placeholder.container():
-        st.subheader(":red[🔎 Findings]", anchor=None, divider="gray")
+    with findings_placeholder.container(border=True):
+        st.markdown("<div class='robin-findings-head'><h2>🔎 Findings</h2></div>", unsafe_allow_html=True)
         st.markdown(investigation.summary)
         now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         fname = f"summary_{now}.md"
         b64 = base64.b64encode(investigation.summary.encode()).decode()
-        href = f'<div class="aStyle">📥 <a href="data:file/markdown;base64,{b64}" download="{fname}">Download</a></div>'
+        href = f'<div class="robin-download">📥 <a href="data:file/markdown;base64,{b64}" download="{fname}">Download report</a></div>'
         st.markdown(href, unsafe_allow_html=True)
 
     if investigation.saved_as:
@@ -915,6 +1087,11 @@ if _do_run:
 elif st.session_state.get("active_investigation"):
     _inv = st.session_state["active_investigation"]
     _ts = _inv.get("timestamp")
-    st.info(f"📂 **{_inv.get('query', '')}**" + (f" — {_ts[:16]}" if _ts else ""))
+    st.markdown(
+        "<div class='robin-info-banner'>📂 <b>{}</b>{}</div>".format(
+            _inv.get("query", ""), f" &nbsp;·&nbsp; {_ts[:16]}" if _ts else ""
+        ),
+        unsafe_allow_html=True,
+    )
     _render_investigation_body(_inv)
     _render_chat_panel(_inv)
