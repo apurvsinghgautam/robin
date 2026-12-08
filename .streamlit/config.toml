@@ -3,8 +3,8 @@ runOnSave = true
 
 [theme]
 base="dark"
-primaryColor="#E5484D"
-backgroundColor="#0A0E13"
-secondaryBackgroundColor="#10161F"
-textColor="#E6EAF0"
+primaryColor="#E5F4FF"
+backgroundColor="#030710"
+secondaryBackgroundColor="#0D1322"
+textColor="#CCE9FF"
 font="sans serif"

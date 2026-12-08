@@ -66,7 +66,7 @@ def _render_pipeline_error(stage: str, err: Exception) -> None:
         hints = ["- Check the provider error above. Retry or choose another model if the provider is unavailable."]
 
     st.markdown(
-        "<div class='robin-error-head'><h3>Something went wrong while {}</h3></div>".format(stage),
+        "<div class='robin-error-head'><h3>The case hit a wall while {}</h3></div>".format(stage),
         unsafe_allow_html=True,
     )
     st.error(
@@ -122,53 +122,70 @@ st.markdown(
     <style>
             /* ============================================================
                ROBIN DESIGN SYSTEM — named tokens, not one-off CSS.
-               Sources (user's starred/saved Instagram design posts):
-               - @griffinwooldridge1 / Damir Sokolovsky (2026-11-17):
-                 an AI dashboard screams AI when it has uneven spacing,
-                 a glowing gradient, emoji icons and metrics with no
-                 comparison. Fix: even spacing, no glow, clean line
-                 icons, every number says what it is.
-               - @uday.posia (2026-11-30) / Anthropic Frontend Aesthetics:
-                 raw Claude output drifts to safe average design (Inter,
-                 purple gradients on white). Fix: name the font, colours,
-                 timing and every move in a system.
-               - @designmotionhq (2026-12-02): mix colour in OKLCH, not
-                 sRGB, so gradients keep their colour. Applied here:
-                 every colour token is OKLCH; gradients are gone anyway.
-               - @agi_point (2026-12-02): Hallmark / Astryx / Hairline /
-                 Unslop — a reusable design system instead of one-off
-                 prompting; Hairline's rule: clean 1px lines.
-               - @ryannaghib (2026-12-02): name the effect explicitly.
-                 Used here: "hover lift" on cards, "focus ring" on
-                 inputs, "press" on buttons. The rest of the 10 effects
-                 (glass shatter, silk page, flashlight) cannot exist in
-                 Streamlit and were not faked.
-               - @theglidestudio (2026-11-15): motion carries, don't cut.
-                 Stage changes animate; nothing just appears.
-               - @charles.unemployed (2026-11-12): 12 animation
-                 principles + Fitts's law — slow in/out easing,
-                 anticipation on press, staging (one focal point per
-                 screen), big hit targets.
-               - @getkeyframes (2026-12-05): a named system is what
-                 makes output look designed. This block is that system.
+               Sources: repos starred by the user on GitHub (tianola).
+               - VoltAgent/awesome-design-md (MIT, 137k stars): a
+                 collection of DESIGN.md files analysing real brand
+                 design systems. The system below follows one of them:
+               - LangChain DESIGN.md (in awesome-design-md): "a quiet
+                 control room" — near-black canvas #030710 lit in pale
+                 ice blue, ultra-light display type (weight 200-300,
+                 tight negative tracking, size carries hierarchy,
+                 weight does not), Aeonik Mono for EVERY button, link
+                 and label and never for headlines, one bright fill
+                 only (the pale ice button), hairline borders, dot-
+                 matrix and agent-graph node diagrams for atmosphere,
+                 small radii (6.75px controls, 18px cards), 4.5px
+                 spacing steps, depth from light not shadow.
+                 Font substitutes from the file itself: Inter 300 for
+                 the display face, JetBrains Mono 400 for the mono.
+               - antfu/img-auto-parallax (982 stars): depth and
+                 parallax for photos. Cannot exist in Streamlit — the
+                 logo is a static image, no mouse parallax — so it was
+                 not faked; the dot-matrix texture below is the
+                 closest honest equivalent.
+               - p-e-w/heretic: "suppress slop" — the anti-slop ethos
+                 behind this pass, not a UI technique.
+               Character: the user asked for cooler, a little spooky —
+               noir detective, dark, mysterious, a touch of menace,
+               never a Halloween costume. It lives in the case-file
+               voice (every question opens a case, sources are
+               exhibits, past work is the archive), the mono eyebrow
+               labels, the red seal dot, and the evidence edge — not
+               in gimmicks, and never at the cost of readability.
                ============================================================ */
             :root {
-                --bg: oklch(0.16 0.01 250);
-                --surface: oklch(0.20 0.012 250);
-                --surface-2: oklch(0.235 0.012 250);
-                --line: oklch(0.32 0.012 250);
-                --line-soft: oklch(0.26 0.012 250);
-                --text: oklch(0.93 0.005 250);
-                --muted: oklch(0.68 0.012 250);
-                --faint: oklch(0.55 0.012 250);
+                /* LangChain control room, in OKLCH. */
+                --bg: oklch(0.135 0.02 260);          /* canvas #030710 */
+                --bg-alt: oklch(0.15 0.02 260);       /* canvas-alt #05070b */
+                --surface: oklch(0.17 0.025 255);     /* navy #0d1322 */
+                --surface-2: oklch(0.21 0.03 255);    /* slate #161f34 */
+                --input: oklch(0.18 0.025 255);       /* input navy #0e1628 */
+                --chip: oklch(0.16 0.02 255);         /* chip #0b1018 */
+                --line: oklch(0.32 0.02 255);         /* hairline #262c36 */
+                --line-soft: oklch(0.25 0.02 255);    /* hairline-soft */
+                --line-steel: oklch(0.38 0.05 250);   /* steel #2f4b68 */
+                --line-input: oklch(0.42 0.05 250);   /* input border */
+                --text: oklch(0.90 0.03 230);         /* ink #cce9ff */
+                --muted: oklch(0.68 0.01 250);        /* ink-muted */
+                --subtle: oklch(0.62 0.02 250);       /* ink-subtle #8b96a8 */
+                --faint: oklch(0.48 0.01 250);        /* ink-faint #686a70 */
+                --primary: oklch(0.94 0.03 230);      /* ice button #e5f4ff */
+                --on-primary: oklch(0.13 0.02 260);   /* night label #030710 */
+                --sky: oklch(0.78 0.09 235);          /* sky #7fc8ff */
+                --azure: oklch(0.45 0.15 255);        /* azure #006ddd */
+                --sky-stroke: oklch(0.82 0.07 235);   /* sky stroke #99d3ff */
+                /* Red is no longer the main accent: it is the seal —
+                   the live dot, the evidence edge, the error edge. */
                 --accent: oklch(0.62 0.19 25);
                 --accent-soft: oklch(0.62 0.19 25 / 0.12);
                 --accent-line: oklch(0.62 0.19 25 / 0.45);
                 --ok: oklch(0.74 0.13 165);
                 --warn: oklch(0.79 0.12 85);
                 --info: oklch(0.73 0.08 250);
-                --radius: 12px;
-                --radius-sm: 8px;
+                --radius: 18px;
+                --radius-sm: 7px;
+                --mono: "JetBrains Mono", ui-monospace, SFMono-Regular,
+                    Menlo, Consolas, "Liberation Mono", monospace;
                 --ease: cubic-bezier(0.22, 1, 0.36, 1);
                 --speed: 160ms;
             }
@@ -179,13 +196,27 @@ st.markdown(
                 -webkit-font-smoothing: antialiased;
             }
             .block-container { padding-top: 1rem; padding-bottom: 2.5rem; }
-            h1 { font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 750; }
-            h2 { font-size: 15px; line-height: 1.35; letter-spacing: 0.01em; font-weight: 700; }
-            h3 { font-size: 14px; font-weight: 700; }
-            a { color: var(--accent); }
+            /* Size carries hierarchy, weight does not (LangChain). */
+            h1 { font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 300; color: var(--text); }
+            h2 { font-size: 15px; line-height: 1.35; letter-spacing: -0.01em; font-weight: 300; }
+            h3 { font-size: 14px; font-weight: 400; }
+            a { color: var(--sky); }
+            /* Mono is the voice of every control, label and link —
+               never of headlines (LangChain). */
+            .robin-eyebrow {
+                font-family: var(--mono); font-size: 12px; font-weight: 400;
+                letter-spacing: 0.12em; text-transform: uppercase;
+                color: var(--sky); margin: 0 0 6px 0;
+            }
+            .robin-eyebrow .seal {
+                display: inline-block; width: 7px; height: 7px;
+                border-radius: 50%; background: var(--accent);
+                margin-right: 7px; vertical-align: 1px;
+            }
             .robin-label {
+                font-family: var(--mono);
                 font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
-                color: var(--faint); font-weight: 700; margin: 0;
+                color: var(--faint); font-weight: 400; margin: 0;
             }
             .aStyle {
                 font-size: 18px; font-weight: bold; padding: 5px;
@@ -194,20 +225,24 @@ st.markdown(
             .colHeight { max-height: 40vh; overflow-y: auto; text-align: center; }
             .pTitle { font-weight: bold; color: var(--accent); margin-bottom: 0.5em; }
 
-            /* Hero: flat surface, hairline border, no gradient, no glow.
-               One focal point per screen (staging): the search box. */
+            /* Hero: flat navy surface, hairline steel frame, and a faint
+               dot-matrix texture — LangChain's depth-from-light. One
+               focal point per screen (staging): the search box. */
             .robin-hero {
                 background: var(--surface);
-                border: 1px solid var(--line-soft);
+                background-image: radial-gradient(circle, oklch(0.78 0.09 235 / 0.07) 1px, transparent 1px);
+                background-size: 14px 14px;
+                border: 1px solid var(--line-steel);
                 border-radius: var(--radius);
-                padding: 16px 20px;
+                padding: 18px 20px;
                 margin: 4px 0 16px 0;
             }
             .robin-hero h1 { margin: 0 0 4px 0; }
             .robin-hero p { color: var(--muted); margin: 0; font-size: 14px; line-height: 1.5; }
             .robin-pill {
                 display: inline-flex; align-items: center; gap: 6px;
-                font-size: 12px; font-weight: 600; color: var(--muted);
+                font-family: var(--mono); font-size: 12px; font-weight: 400;
+                color: var(--muted);
                 background: transparent; border: 1px solid var(--line);
                 border-radius: 999px; padding: 3px 10px; margin: 10px 6px 0 0;
             }
@@ -231,20 +266,24 @@ st.markdown(
             .robin-step h3 { font-size: 15px; margin: 0 0 4px 0; }
             .robin-step p { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 0; }
             .robin-step .num {
-                display: inline-block; font-weight: 800; color: var(--accent);
+                display: inline-block; font-family: var(--mono);
+                font-weight: 400; color: var(--sky);
                 font-size: 13px; letter-spacing: 0.08em; margin-bottom: 8px;
             }
             .robin-note { color: var(--faint); font-size: 12px; line-height: 1.5; }
 
-            /* Stat tiles: number + what it is, always. */
+            /* Stat tiles: number + what it is, always. LangChain stat:
+               huge and light, size carries it, not weight. */
             .robin-stat-num {
-                font-size: 22px; font-weight: 750; margin: 2px 0 0 0;
+                font-size: 28px; font-weight: 300; letter-spacing: -0.02em;
+                margin: 2px 0 0 0;
                 font-variant-numeric: tabular-nums;
                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
             }
             .robin-stat-label {
+                font-family: var(--mono);
                 font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
-                color: var(--faint); font-weight: 700; margin: 0;
+                color: var(--faint); font-weight: 400; margin: 0;
             }
             .robin-stat {
                 border: 1px solid var(--line-soft); border-radius: var(--radius);
@@ -255,53 +294,66 @@ st.markdown(
             div[data-testid="stTextInput"] input,
             div[data-testid="stTextArea"] textarea,
             div[data-testid="stSelectbox"] > div > div {
-                background: var(--surface-2);
-                border: 1px solid var(--line);
+                background: var(--input);
+                border: 1px solid var(--line-input);
                 border-radius: var(--radius-sm);
                 transition: border-color var(--speed) var(--ease),
                     box-shadow var(--speed) var(--ease);
             }
             div[data-testid="stTextInput"] input:focus,
             div[data-testid="stTextArea"] textarea:focus {
-                border-color: var(--accent);
-                box-shadow: 0 0 0 3px var(--accent-soft);
+                border-color: var(--sky);
+                box-shadow: 0 0 0 3px oklch(0.78 0.09 235 / 0.15);
             }
+            /* Buttons speak in mono (LangChain). One bright fill only:
+               the pale-ice primary. Everything else is a ghost with a
+               steel hairline. */
             div[data-testid="stButton"] button,
             div[data-testid="stFormSubmitButton"] button {
                 border-radius: var(--radius-sm);
-                font-weight: 650;
+                font-family: var(--mono); font-weight: 400;
                 transition: transform var(--speed) var(--ease),
                     background var(--speed) var(--ease),
                     border-color var(--speed) var(--ease);
             }
             div[data-testid="stButton"] button {
-                border: 1px solid var(--line);
-                background: var(--surface-2); color: var(--text);
+                border: 1px solid var(--line-steel);
+                background: transparent; color: var(--text);
             }
-            div[data-testid="stButton"] button:hover { border-color: var(--accent-line); }
+            div[data-testid="stButton"] button:hover { border-color: var(--sky-stroke); }
             div[data-testid="stButton"] button:active,
             div[data-testid="stFormSubmitButton"] button:active { transform: scale(0.98); }
             div[data-testid="stButton"] button[kind="primary"],
             div[data-testid="stFormSubmitButton"] button {
-                background: var(--accent); border: none; color: #fff; font-weight: 700;
+                background: var(--primary); border: none;
+                color: var(--on-primary); font-weight: 400;
             }
             div[data-testid="stButton"] button[kind="primary"]:hover,
-            div[data-testid="stFormSubmitButton"] button:hover { filter: brightness(1.08); }
+            div[data-testid="stFormSubmitButton"] button:hover { filter: brightness(1.04); }
             div[data-testid="stButton"] button:focus-visible,
             div[data-testid="stFormSubmitButton"] button:focus-visible {
-                box-shadow: 0 0 0 3px var(--accent-soft); outline: none;
+                box-shadow: 0 0 0 3px oklch(0.78 0.09 235 / 0.25); outline: none;
             }
             div[data-testid="stSlider"] [data-baseweb="slider"] { padding-top: 2px; }
 
             /* Sidebar: darker panel, micro-label section headers. */
-            section[data-testid="stSidebar"] { background: oklch(0.135 0.01 250); }
+            section[data-testid="stSidebar"] { background: var(--bg-alt); }
             section[data-testid="stSidebar"] h2 {
+                font-family: var(--mono);
                 font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em;
-                color: var(--faint); margin-top: 1.25rem;
+                color: var(--faint); font-weight: 400; margin-top: 1.25rem;
             }
             section[data-testid="stSidebar"] h3 { font-size: 14px; color: var(--text); }
             section[data-testid="stSidebar"] .stSelectbox label,
-            section[data-testid="stSidebar"] .stSlider label { color: var(--muted); font-weight: 600; }
+            section[data-testid="stSidebar"] .stSlider label,
+            section[data-testid="stSidebar"] .stTextInput label,
+            section[data-testid="stSidebar"] .stTextArea label {
+                font-family: var(--mono); color: var(--muted); font-weight: 400;
+            }
+            /* Sidebar title in the display voice, light and tight. */
+            section[data-testid="stSidebar"] h1 {
+                font-weight: 300; letter-spacing: -0.02em;
+            }
             section[data-testid="stSidebar"] [data-testid="stExpander"] {
                 background: var(--surface); border: 1px solid var(--line-soft);
                 border-radius: var(--radius);
@@ -311,7 +363,7 @@ st.markdown(
                 background: var(--surface); border: 1px solid var(--line-soft);
                 border-radius: var(--radius);
             }
-            [data-testid="stExpander"] summary { font-weight: 650; font-size: 14px; }
+            [data-testid="stExpander"] summary { font-family: var(--mono); font-weight: 400; font-size: 13px; }
             /* Alerts: flat cards with a status edge, never flat banners. */
             [data-testid="stAlert"] {
                 border-radius: var(--radius); border: 1px solid var(--line-soft);
@@ -340,17 +392,20 @@ st.markdown(
             }
             .robin-source:hover { transform: translateY(-2px); border-color: var(--line); }
             .robin-source .num {
-                display: inline-block; font-weight: 750; color: var(--accent);
-                background: var(--accent-soft); border-radius: 6px;
+                display: inline-block; font-family: var(--mono);
+                font-weight: 400; color: var(--sky);
+                background: oklch(0.78 0.09 235 / 0.08);
+                border-radius: 6px;
                 padding: 1px 8px; margin-right: 8px; font-size: 12px;
                 font-variant-numeric: tabular-nums;
             }
             .robin-source a { font-weight: 650; color: var(--text); text-decoration: none; }
-            .robin-source a:hover { color: var(--accent); text-decoration: underline; }
+            .robin-source a:hover { color: var(--sky); text-decoration: underline; }
             .robin-source .domain { color: var(--faint); font-size: 12px; margin-top: 2px; }
 
-            /* Pipeline stepper: a line with nodes — motion carries, don't cut.
-               Chips animate between states instead of snapping. */
+            /* Pipeline stepper: an agent-graph node diagram (LangChain) —
+               a line with nodes, motion carries, don't cut. Chips animate
+               between states instead of snapping. Labels in mono caps. */
             .robin-stages {
                 position: relative; display: flex; flex-wrap: wrap; gap: 6px;
                 margin: 12px 0 4px 0;
@@ -362,7 +417,9 @@ st.markdown(
             .robin-stage {
                 position: relative; z-index: 1;
                 display: inline-flex; align-items: center; gap: 6px;
-                font-size: 12px; font-weight: 600; color: var(--faint);
+                font-family: var(--mono); font-size: 11px; font-weight: 400;
+                letter-spacing: 0.08em; text-transform: uppercase;
+                color: var(--faint);
                 border: 1px solid var(--line-soft); border-radius: 999px;
                 padding: 4px 10px; background: var(--bg);
                 transition: color var(--speed) var(--ease),
@@ -371,16 +428,18 @@ st.markdown(
             }
             .robin-stage .dot {
                 width: 7px; height: 7px; border-radius: 50%;
-                background: var(--faint); flex: none;
-                transition: background var(--speed) var(--ease);
+                background: transparent; border: 1px solid var(--faint);
+                flex: none;
+                transition: background var(--speed) var(--ease),
+                    border-color var(--speed) var(--ease);
             }
             .robin-stage.done { color: var(--muted); border-color: var(--line-soft); }
-            .robin-stage.done .dot { background: var(--ok); }
+            .robin-stage.done .dot { background: var(--sky); border-color: var(--sky); }
             .robin-stage.now {
-                color: var(--text); border-color: var(--accent-line);
-                background: var(--accent-soft);
+                color: var(--text); border-color: var(--sky-stroke);
+                background: oklch(0.78 0.09 235 / 0.08);
             }
-            .robin-stage.now .dot { background: var(--accent); animation: robin-pulse 1.2s ease-in-out infinite; }
+            .robin-stage.now .dot { background: var(--sky); border-color: var(--sky); animation: robin-pulse 1.2s ease-in-out infinite; }
             @keyframes robin-pulse {
                 0%, 100% { opacity: 1; } 50% { opacity: 0.35; }
             }
@@ -423,17 +482,21 @@ st.markdown(
             }
             .robin-error-head h3 { margin: 0; font-size: 16px; color: var(--text); }
 
-            /* Findings header + download button: flat accent, no gradient. */
+            /* Findings header + download button. The download is the one
+               bright fill: pale ice, night label — same as Run. */
             .robin-findings-head {
                 display: flex; align-items: baseline; gap: 10px; margin: 6px 0 2px 0;
             }
+            .robin-findings-head h2 { font-size: 20px; }
             .robin-download a {
-                display: inline-block; background: var(--accent);
-                color: #fff !important; font-weight: 700; text-decoration: none;
+                display: inline-block; background: var(--primary);
+                color: var(--on-primary) !important;
+                font-family: var(--mono); font-weight: 400;
+                text-decoration: none;
                 border-radius: var(--radius-sm); padding: 9px 16px; margin: 10px 0 4px 0;
                 transition: filter var(--speed) var(--ease), transform var(--speed) var(--ease);
             }
-            .robin-download a:hover { filter: brightness(1.08); }
+            .robin-download a:hover { filter: brightness(1.04); }
             .robin-download a:active { transform: scale(0.98); }
             .robin-info-banner {
                 background: var(--surface); border: 1px solid var(--line-soft);
@@ -445,6 +508,10 @@ st.markdown(
 )
 
 
+st.sidebar.markdown(
+    "<p class='robin-eyebrow'><span class='seal'></span>Case file — Dark-web OSINT</p>",
+    unsafe_allow_html=True,
+)
 st.sidebar.title("Robin")
 st.sidebar.text("AI-Powered Dark Web OSINT Tool")
 st.sidebar.caption("Search the dark web through Tor, then let the AI read it for you.")
@@ -685,7 +752,7 @@ if st.sidebar.button("Check Search Engines", use_container_width=True):
                     )
 
 st.sidebar.divider()
-st.sidebar.subheader("Past Investigations")
+st.sidebar.subheader("Case Archive")
 saved_investigations = load_investigations()
 if saved_investigations:
     st.sidebar.caption(f"{len(saved_investigations)} saved investigation(s) — pick one to reload it with its chat and pivots.")
@@ -745,9 +812,10 @@ with _hero_text:
     st.markdown(
         """
         <div class="robin-hero">
+            <p class="robin-eyebrow"><span class="seal"></span>Open case &nbsp;·&nbsp; Tor network</p>
             <h1>Ask Robin anything about the dark web</h1>
-            <p>AI-powered OSINT: your question is refined, searched over Tor, and
-            answered with sources you can check.</p>
+            <p>Every question opens a case. Robin refines it, searches the dark
+            web over Tor, and brings back a report with sources you can check.</p>
             <span class="robin-pill">Searched over Tor</span>
             <span class="robin-pill cool">Grounded in sources</span>
             <span class="robin-pill cool">Saved investigations</span>
@@ -809,9 +877,9 @@ def _render_investigation_body(inv):
             _counts += f" &nbsp;&nbsp; **Scraped:** {len(inv['scraped'])}"
         st.markdown(_counts)
     sources = inv.get("sources", [])
-    with st.expander(f"Sources ({len(sources)} results)", expanded=False):
+    with st.expander(f"Exhibits ({len(sources)} sources)", expanded=False):
         _render_source_cards(sources)
-    st.markdown("<div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
+    st.markdown("<p class='robin-eyebrow'>Case report</p><div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
     summary = inv.get("summary", "") or ""
     with st.container(border=True):
         st.markdown(summary)
@@ -1023,25 +1091,25 @@ if not st.session_state.get("active_investigation"):
     with _w1:
         st.markdown(
             "<div class='robin-step'><span class='num'>01</span>"
-            "<h3>Ask a question</h3>"
-            "<p>Type what you are looking for. Robin refines it into a search "
-            "query on its own.</p></div>",
+            "<h3>Open a case</h3>"
+            "<p>Every case starts with a question. Robin turns it into a "
+            "search query on its own.</p></div>",
             unsafe_allow_html=True,
         )
     with _w2:
         st.markdown(
             "<div class='robin-step'><span class='num'>02</span>"
-            "<h3>Search over Tor</h3>"
-            "<p>Dark-web search engines are queried through Tor, and the pages "
-            "are scraped and filtered.</p></div>",
+            "<h3>Follow the trail</h3>"
+            "<p>The trail runs through Tor — search engines are queried, "
+            "pages scraped, results filtered.</p></div>",
             unsafe_allow_html=True,
         )
     with _w3:
         st.markdown(
             "<div class='robin-step'><span class='num'>03</span>"
-            "<h3>Read the summary</h3>"
-            "<p>The AI writes a findings report with sources, pivots and a "
-            "follow-up chat — then saves it.</p></div>",
+            "<h3>Read the report</h3>"
+            "<p>The report lands with sources, pivots and a follow-up "
+            "chat — then it is filed away.</p></div>",
             unsafe_allow_html=True,
         )
     st.caption("Try an example — it only fills the search box, it does not run:")
@@ -1080,7 +1148,7 @@ if _do_run:
         # The findings panel opens as the summary starts.
         if stage == "summarize" and _summary_view["slot"] is None:
             with findings_placeholder.container(border=True):
-                st.markdown("<div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
+                st.markdown("<p class='robin-eyebrow'>Case report</p><div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
                 _summary_view["slot"] = st.empty()
         _tiles.stage_started(stage, inv)
         _render_stage_tracker(stages_placeholder, stage)
@@ -1126,7 +1194,7 @@ if _do_run:
 
     if investigation.status == "no_results":
         _render_no_results(
-            "No dark web results came back for this query.",
+            "The trail went cold — no dark-web results came back for this query.",
             [
                 "- Try broader or differently worded search terms.",
                 "- Run **Check Search Engines** in the sidebar; onion engines have irregular uptime.",
@@ -1136,7 +1204,7 @@ if _do_run:
 
     if investigation.status == "nothing_relevant":
         _render_no_results(
-            "Found {} raw links, but none of them matched this query.".format(
+            "Found {} raw leads, but none of them panned out.".format(
                 len(investigation.results)
             ),
             [
@@ -1169,11 +1237,11 @@ if _do_run:
             )
 
     with sources_placeholder.container():
-        with st.expander(f"Sources ({len(investigation.filtered)} results)", expanded=False):
+        with st.expander(f"Exhibits ({len(investigation.filtered)} sources)", expanded=False):
             _render_source_cards(investigation.filtered)
 
     with findings_placeholder.container(border=True):
-        st.markdown("<div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
+        st.markdown("<p class='robin-eyebrow'>Case report</p><div class='robin-findings-head'><h2>Findings</h2></div>", unsafe_allow_html=True)
         st.markdown(investigation.summary)
         now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         fname = f"summary_{now}.md"
@@ -1183,13 +1251,13 @@ if _do_run:
 
     if investigation.saved_as:
         status_slot.success(
-            f"Pipeline completed successfully! Investigation saved as `{investigation.saved_as}`"
+            f"Case closed — investigation saved as `{investigation.saved_as}`"
         )
     else:
         # The report is on the page and downloadable; only the copy on disk is
         # missing, and that is a mount permission problem with a known fix.
         status_slot.warning(
-            "Pipeline completed, but the investigation could not be saved to disk.\n\n"
+            "Case closed, but the investigation could not be saved to disk.\n\n"
             'See "Saved investigations fail with permission denied on Linux" in '
             "TROUBLESHOOTING.md."
         )
