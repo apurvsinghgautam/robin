@@ -415,7 +415,11 @@ def default_model(choices: List[str]) -> str:
 
 def get_model_display_names(model_keys: List[str],
                             cfg: Optional[RobinConfig] = None) -> dict:
-    """Return a display label dict mapping model key -> '[provider] model_key'."""
+    """Return a display label dict mapping model key -> '[provider] short_name'.
+
+    The label drops the org/namespace prefix ('huihui_ai/qwen2.5-...' ->
+    'qwen2.5-...') so the full name fits the sidebar model picker.
+    """
     cfg = cfg if cfg is not None else RobinConfig.from_env()
     ollama_set = set(fetch_ollama_models(cfg))
     llama_cpp_set = set(fetch_llama_cpp_models(cfg))
@@ -438,5 +442,6 @@ def get_model_display_names(model_keys: List[str],
             prefix = "custom"
         else:
             prefix = "local"
-        display[key] = f"[{prefix}] {key}"
+        _short = key.split("/", 1)[1] if "/" in key else key
+        display[key] = f"[{prefix}] {_short}"
     return display

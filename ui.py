@@ -317,8 +317,8 @@ st.markdown(
                1200px (about 75 characters at 18px). The extra width is
                spent on layout — two-column exhibits, three stat tiles —
                never on longer lines. 6rem of bottom padding leaves room
-               for the fixed chat bar. */
-            .block-container { padding-top: 1rem; padding-bottom: 6rem; padding-left: 2rem; padding-right: 2rem; max-width: 1500px; }
+               for the fixed chat bar. Top padding must clear Streamlit's fixed header (60px measured, opaque): 1rem slid the first row under it and clipped the Close case button and the hero top; 4.5rem leaves ~12px clear. */
+            .block-container { padding-top: 4.5rem; padding-bottom: 6rem; padding-left: 2rem; padding-right: 2rem; max-width: 1500px; }
             /* Size carries hierarchy, weight does not (LangChain). */
             h1 { font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 300; color: var(--text); }
             h2 { font-size: 15px; line-height: 1.35; letter-spacing: -0.01em; font-weight: 300; }
@@ -489,7 +489,7 @@ st.markdown(
                be reachable without scrolling. The sidebar is a touch
                wider so the full model name fits. */
             section[data-testid="stSidebar"] hr { margin: 8px 0 !important; }
-            section[data-testid="stSidebar"] { width: 360px; }
+            section[data-testid="stSidebar"][data-collapsed="false"] { width: 360px !important; }
             section[data-testid="stSidebar"] div[data-testid="stSelectbox"] { font-size: 12px; }
             section[data-testid="stSidebar"] [data-testid="stExpander"] {
                 background: var(--surface); border: 1px solid var(--line-soft);
@@ -806,7 +806,7 @@ st.markdown(
 
 
 st.sidebar.markdown(
-    "<p class='robin-eyebrow'><span class='seal'></span>Case file — Dark-web OSINT</p>",
+    "<p class='robin-eyebrow'><span class='seal'></span>Dark-web OSINT</p>",
     unsafe_allow_html=True,
 )
 st.sidebar.title("Robin")
@@ -1156,7 +1156,7 @@ else:
         st.markdown(
             """
             <div class="robin-hero">
-                <p class="robin-eyebrow"><span class="seal"></span>Open case &nbsp;·&nbsp; Tor network</p>
+                <p class="robin-eyebrow"><span class="seal"></span>Dark-web OSINT &nbsp;·&nbsp; Tor network</p>
                 <h1>Ask Robin anything about the dark web</h1>
                 <p>Every question opens a case. Robin refines it, searches the dark
                 web over Tor, and brings back a report with sources you can check.</p>
@@ -1256,6 +1256,37 @@ _CONTACT_VENDOR_RE = re.compile(
 )
 
 
+def _derived_assessment(summary: str) -> str:
+    """A short assessment derived from a saved report's own words.
+
+    Reports written before the Assessment prompt carry no Assessment
+    section; the findings panel still opens with one, built only from
+    the report's Key Insights bullets (first three, lead-ins stripped).
+    Nothing is invented: with no usable insights this returns "".
+    """
+    _lines = (summary or "").splitlines()
+    _in_insights = False
+    _sentences = []
+    for _line in _lines:
+        if _line.startswith("## "):
+            _in_insights = _line[3:].strip().lower().startswith("key insights")
+            continue
+        if not _in_insights:
+            continue
+        _m = re.match(r"\s*-\s+(.*)$", _line)
+        if not _m:
+            continue
+        _text = _m.group(1).strip()
+        _text = re.sub(r"^\*\*[^*]+\*\*:\s*", "", _text).strip()
+        if _text:
+            if not _text.endswith((".", "!", "?")):
+                _text += "."
+            _sentences.append(_text)
+        if len(_sentences) >= 3:
+            break
+    return " ".join(_sentences)
+
+
 def _clean_summary_for_display(summary: str) -> str:
     """A stored report cleaned for display — the saved text is not edited.
 
@@ -1291,8 +1322,20 @@ def _clean_summary_for_display(summary: str) -> str:
             continue
         if heading.startswith("next steps") and _CONTACT_VENDOR_RE.search(line):
             continue
-        out.append(line)
-    return "\n".join(out).strip()
+    _cleaned = "\n".join(out).strip()
+    if not any(
+        _l.startswith("## ") and _l[3:].strip().lower() == "assessment"
+        for _l in _cleaned.splitlines()
+    ):
+        _derived = _derived_assessment(summary)
+        if _derived:
+            _cleaned = (
+                "## Assessment\n\n" + _derived + "\n\n"
+                "*Assessment derived from this report's Key Insights — "
+                "the saved report predates the Assessment section.*\n\n"
+                + _cleaned
+            )
+    return _cleaned
 
 
 def _render_case_notes(inv):
@@ -1627,6 +1670,17 @@ class _StatTiles:
                 _render_stat(slot, title, "…")
 
 
+def _fill_example(query: str) -> None:
+    """Fill the search box from an example chip.
+
+    Runs as the button's on_click callback, i.e. before the next script
+    run, so the assignment happens before the search-box widget is
+    created. Assigning st.session_state["query_input"] in the script body
+    after the widget exists raises StreamlitWidgetAlreadyInstantiatedError.
+    """
+    st.session_state["query_input"] = query
+
+
 # Welcome state: shown only when nothing is running and nothing is loaded.
 if not st.session_state.get("active_investigation"):
     # One flex row, so all three cards share a height and their bottoms align.
@@ -1657,9 +1711,8 @@ if not st.session_state.get("active_investigation"):
     for _col, (_cat, _q) in zip(_ex, _examples):
         with _col:
             st.markdown(f"<p class='robin-label'>{_cat}</p>", unsafe_allow_html=True)
-            if st.button(_q, key=f"example_{_q[:12]}", use_container_width=True):
-                st.session_state["query_input"] = _q
-                st.rerun()
+            st.button(_q, key=f"example_{_q[:12]}", use_container_width=True,
+                      on_click=_fill_example, args=(_q,))
     st.markdown(
         "<p class='robin-note'>For lawful, educational investigations only. "
         "Robin searches public dark-web sources through Tor; it never logs in, "
