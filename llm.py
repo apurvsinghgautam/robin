@@ -303,7 +303,15 @@ def _generate_final_string(results, truncate=False):
 
 def generate_summary(llm, query, content, preset="threat_intel", custom_instructions=""):
     system_prompt = PRESET_PROMPTS.get(preset, PRESET_PROMPTS["threat_intel"])
-    invoke_vars = {"query": query, "content": _flatten_scraped(content)}
+    # The presets tell the model to cite sources by number, so the
+    # numbers have to exist in what it reads: the fences carry only
+    # URLs. The index and the fences share _scraped_pages order, so
+    # [N] always means the Nth fence - the Nth Exhibits card.
+    _flat = _flatten_scraped(content)
+    _index = _numbered_source_index(content)
+    if _index:
+        _flat = _index + "\n\n" + _flat
+    invoke_vars = {"query": query, "content": _flat}
     if custom_instructions and custom_instructions.strip():
         # Append as a template placeholder filled by an invoke value, so literal
         # braces the user typed in Custom Instructions aren't misread as
@@ -380,6 +388,21 @@ def _flatten_scraped(scraped, char_budget=None):
         for index, (url, text) in enumerate(kept)
     ]
     return _PAGE_SEPARATOR.join(blocks) + note
+
+
+def _numbered_source_index(content):
+    '''The scraped pages as a numbered list, in fence order.
+
+    See generate_summary: the summary prompt cites by number, so the
+    numbers must be in the model's input. Pages with no known URL
+    still take their number, so the list never drifts from the fences.
+    '''
+    _lines = []
+    for _i, (_url, _text) in enumerate(_scraped_pages(content), start=1):
+        _lines.append(f"[{_i}] {_url}")
+    if not _lines:
+        return ""
+    return "SOURCES — cite by number:\n" + "\n".join(_lines)
 
 
 def build_followup_context(query, refined, sources, scraped, summary, char_budget=12000):

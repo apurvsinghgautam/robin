@@ -189,19 +189,19 @@ PRESET_PROMPTS = {
 # prompt descriptions. Keyed by PRESET_PROMPTS key.
 PRESETS = {
     "threat_intel": (
-        "\U0001f50d Dark Web Threat Intel",
+        "Dark Web Threat Intel",
         "General cybercrime intelligence: artifacts, actors, and next steps.",
     ),
     "ransomware_malware": (
-        "\U0001f9a0 Ransomware / Malware Focus",
+        "Ransomware / Malware Focus",
         "Ransomware groups, malware families, C2 infrastructure, and TTPs.",
     ),
     "personal_identity": (
-        "\U0001f464 Personal / Identity Investigation",
+        "Personal / Identity Investigation",
         "Exposed personal data, breach sources, and individual exposure risk.",
     ),
     "corporate_espionage": (
-        "\U0001f3e2 Corporate Espionage / Data Leaks",
+        "Corporate Espionage / Data Leaks",
         "Leaked corporate data, insider activity, and business impact.",
     ),
 }
@@ -227,7 +227,7 @@ def preset_sections(key):
 GROUNDING_RULES = (
     "Report only artifacts and claims present in the pages you read. If the "
     "evidence is not there, omit it rather than speculate or fill the gap from "
-    "what you already know. Cite the source link for each finding, use `-` "
+    "what you already know. Cite each finding to its source by its number (e.g. [1], [2]) — never paste a raw URL into the analysis text — use `-` "
     "bullets and no numbered lists, and remember that zero relevant results is "
     "a real answer."
 )

@@ -1,5 +1,6 @@
 
 import base64
+import html
 import streamlit as st
 import model_registry
 from contextlib import ExitStack
@@ -242,12 +243,6 @@ st.markdown(
                 font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
                 color: var(--faint); font-weight: 400; margin: 0;
             }
-            .aStyle {
-                font-size: 18px; font-weight: bold; padding: 5px;
-                padding-left: 0px; text-align: left;
-            }
-            .colHeight { max-height: 40vh; overflow-y: auto; text-align: center; }
-            .pTitle { font-weight: bold; color: var(--accent); margin-bottom: 0.5em; }
 
             /* Hero: flat navy surface, hairline steel frame, and a faint
                dot-matrix texture — LangChain's depth-from-light. One
@@ -538,7 +533,9 @@ st.markdown(
                heading — the section head above it already says "01
                Findings". The marker stays in the DOM (empty, hidden) so
                the :has() rules below still find the panel. */
-            .robin-findings-head:empty { display: none; }
+            /* The marker is hidden but present: :has() still finds it,
+               and a non-empty marker cannot be stripped as an empty element. */
+            .robin-findings-head { display: none; }
             /* Download button: the one bright fill — pale ice, night
                label, same as Run. */
             .robin-download a {
@@ -571,6 +568,7 @@ st.markdown(
                 border-top: 1px solid var(--line-soft);
             }
             .robin-section:first-child { border-top: none; padding-top: 0; margin-top: 8px; }
+            .robin-case-head + .robin-section { border-top: none; padding-top: 0; margin-top: 8px; }
             .robin-section .sec-num {
                 font-family: var(--mono); font-size: 26px; font-weight: 400;
                 color: var(--sky); letter-spacing: -0.02em; flex: none;
@@ -817,7 +815,7 @@ _providers = [
 # what is ready; the rows live behind an expander for the rare check.
 _ready = [name for name, value, _ in _providers if _env_is_set(value)]
 st.sidebar.caption(
-    "Providers ready: {} — tap Providers for the full list.".format(
+    "Providers configured: {} — tap Providers for the full list.".format(
         ", ".join(_ready) if _ready else "none"
     )
 )
@@ -1070,12 +1068,26 @@ def _render_source_cards(sources) -> None:
         _short_title = _title if len(_title) <= 90 else _title[:87].rstrip() + "…"
         _link = item.get("link", "") or ""
         _domain = _short_onion(_source_domain(_link))
+        # Titles and links arrive from search engines: untrusted text
+        # rendered with unsafe_allow_html, so escape everything and
+        # only link http(s) addresses - a javascript: href in a title
+        # would otherwise run in the reader's browser.
+        _safe_title = html.escape(_title, quote=True)
+        _safe_short = html.escape(_short_title)
+        if _link.startswith(("http://", "https://")):
+            _link_html = (
+                "<a href='{}' target='_blank' rel='noopener' title='{}'>{}</a>".format(
+                    html.escape(_link, quote=True), _safe_title, _safe_short
+                )
+            )
+        else:
+            _link_html = f"<span title='{_safe_title}'>{_safe_short}</span>"
         st.markdown(
             "<div class='robin-source'><span class='num'>{}</span>"
-            "<a href='{}' target='_blank' title='{}'>{}</a>"
+            "{}"
             "<div class='domain'>{}</div>"
             "<div class='meta'>Exhibit {:02d}</div></div>".format(
-                i, _link, _title.replace("'", "&#39;"), _short_title, _domain, i
+                i, _link_html, html.escape(_domain), i
             ),
             unsafe_allow_html=True,
         )
@@ -1101,7 +1113,7 @@ def _render_investigation_body(inv):
         "<div class='robin-case-head'>"
         "<p class='robin-eyebrow'><span class='seal'></span>Case file — reopened</p>"
         "<h1>{}</h1><p class='robin-case-meta'>{}</p></div>".format(
-            inv.get("query", ""), _meta
+            html.escape(inv.get("query", "")), _meta
         ),
         unsafe_allow_html=True,
     )
@@ -1109,7 +1121,7 @@ def _render_investigation_body(inv):
                   "The report — read this first. Everything below it is evidence.")
     summary = inv.get("summary", "") or ""
     with st.container(border=True):
-        st.markdown("<div class='robin-findings-head' aria-hidden='true'></div>", unsafe_allow_html=True)
+        st.markdown("<div class='robin-findings-head' aria-hidden='true'>&nbsp;</div>", unsafe_allow_html=True)
         st.markdown(summary)
     if summary:
         now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
@@ -1258,7 +1270,7 @@ class _StageIndicator:
 
 
 def _render_stat(slot, title, value) -> None:
-    slot.container(border=True).markdown(
+    slot.container(border=False).markdown(
         "<div class='robin-stat'>"
         f"<p class='robin-stat-label'>{title}</p>"
         f"<p class='robin-stat-num'>{value}</p></div>",
@@ -1387,7 +1399,7 @@ if _do_run:
                 _section_head("01", "Case report", "Findings",
                               "The report — read this first. Everything below it is evidence.")
                 with st.container(border=True):
-                    st.markdown("<div class='robin-findings-head' aria-hidden='true'></div>", unsafe_allow_html=True)
+                    st.markdown("<div class='robin-findings-head' aria-hidden='true'>&nbsp;</div>", unsafe_allow_html=True)
                     _summary_view["slot"] = st.empty()
         _tiles.stage_started(stage, inv)
         _render_stage_tracker(stages_placeholder, stage)
@@ -1469,7 +1481,7 @@ if _do_run:
         _section_head("01", "Case report", "Findings",
                       "The report — read this first. Everything below it is evidence.")
         with st.container(border=True):
-            st.markdown("<div class='robin-findings-head' aria-hidden='true'></div>", unsafe_allow_html=True)
+            st.markdown("<div class='robin-findings-head' aria-hidden='true'>&nbsp;</div>", unsafe_allow_html=True)
             st.markdown(investigation.summary)
             now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
             fname = f"summary_{now}.md"
