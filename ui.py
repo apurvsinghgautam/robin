@@ -316,7 +316,6 @@ st.markdown(
                The container caps at 1500px and findings prose caps at
                1200px (about 75 characters at 18px). The extra width is
                spent on layout — two-column exhibits, three stat tiles —
-               spent on layout — two-column exhibits, three stat tiles —
                never on longer lines. 6rem of bottom padding leaves room
                for the fixed chat bar. */
             .block-container { padding-top: 1rem; padding-bottom: 6rem; padding-left: 2rem; padding-right: 2rem; max-width: 1500px; }
@@ -389,15 +388,19 @@ st.markdown(
                 font-size: 13px; letter-spacing: 0.08em; margin-bottom: 8px;
             }
             .robin-note { color: var(--faint); font-size: 12px; line-height: 1.5; }
+            /* Images never overflow their column: a fixed-width image
+               in a narrow column is capped to the column instead of
+               spilling out. */
+            div[data-testid="stImage"] img { max-width: 100%; height: auto; }
             /* Step cards sit in one flex row, so all three share a height
                and their bottoms align. */
-            .robin-steps-row { display: flex; gap: 14px; align-items: stretch; }
-            .robin-steps-row .robin-step { flex: 1; min-width: 0; }
+            .robin-steps-row { display: flex; gap: 14px; align-items: stretch; flex-wrap: wrap; }
+            .robin-steps-row .robin-step { flex: 1 1 200px; min-width: 200px; }
 
             /* Stat tiles: number + what it is, always. LangChain stat:
                huge and light, size carries it, not weight. */
             .robin-stat-num {
-                font-size: 34px; font-weight: 300; letter-spacing: -0.02em;
+                font-size: clamp(20px, 3.5vw, 34px); font-weight: 300; letter-spacing: -0.02em;
                 margin: 2px 0 0 0;
                 font-variant-numeric: tabular-nums;
                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -528,6 +531,7 @@ st.markdown(
             .robin-source {
                 background: var(--surface); border: 1px solid var(--line-soft);
                 border-radius: var(--radius); padding: 8px 12px; margin: 6px 0;
+                min-width: 0;
                 transition: transform var(--speed) var(--ease),
                     border-color var(--speed) var(--ease);
             }
@@ -563,7 +567,7 @@ st.markdown(
                matching and the list is one column again. */
             @media (min-width: 1100px) {
                 div[data-testid="stExpanderDetails"]:has(.robin-source) > div[data-testid="stVerticalBlock"] {
-                    display: grid; grid-template-columns: 1fr 1fr;
+                    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
                     column-gap: 16px; align-items: start;
                 }
             }
@@ -757,11 +761,11 @@ st.markdown(
             }
             div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) p {
                 font-size: 18px; line-height: 1.7; color: var(--text);
-                margin: 0 0 10px 0; max-width: 1200px;
+                margin: 0 0 10px 0; max-width: 1200px; overflow-wrap: anywhere;
             }
             div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) li {
                 font-size: 17px; line-height: 1.6; color: var(--text);
-                margin-bottom: 6px; max-width: 1200px;
+                margin-bottom: 6px; max-width: 1200px; overflow-wrap: anywhere;
             }
             div[data-testid="stVerticalBlockBorderWrapper"]:has(.robin-findings-head) h1 {
                 font-size: 28px; margin: 18px 0 10px 0;
@@ -1129,7 +1133,7 @@ if not st.session_state.get("active_investigation"):
 # While a case is open the report owns the screen: the hero shrinks to a
 # slim bar. The full pitch only shows on the empty state.
 if st.session_state.get("active_investigation"):
-    _slim_left, _slim_right = st.columns([6, 1])
+    _slim_left, _slim_right = st.columns([5, 2])
     with _slim_left:
         st.markdown(
             "<div class='robin-hero-slim'>"
@@ -1442,11 +1446,15 @@ def _render_chat_panel(inv):
             "<p class='robin-pivot-label'>Suggested pivots — click to run as a new investigation</p>",
             unsafe_allow_html=True,
         )
-        pivot_cols = st.columns([max(len(pq), 4) for pq in pivots])
-        for i, (col, pq) in enumerate(zip(pivot_cols, pivots)):
-            if col.button(pq, key=f"pivot_{i}", use_container_width=True):
-                st.session_state["pivot_query"] = pq
-                st.rerun()
+        # At most three chips per row: five narrow columns crush the
+        # labels on small screens until they clip.
+        for _start in range(0, len(pivots), 3):
+            _row = pivots[_start:_start + 3]
+            _row_cols = st.columns([max(len(pq), 4) for pq in _row])
+            for _j, (col, pq) in enumerate(zip(_row_cols, _row)):
+                if col.button(pq, key=f"pivot_{_start + _j}", use_container_width=True):
+                    st.session_state["pivot_query"] = pq
+                    st.rerun()
 
     for turn in st.session_state.get("chat_history", []):
         with st.chat_message(turn.get("role", "assistant")):
